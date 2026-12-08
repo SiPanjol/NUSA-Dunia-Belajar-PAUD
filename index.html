@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <!-- Konfigurasi URL Web App DEV.
+       Catatan: halaman ini saat dijalankan melalui Apps Script masih memakai google.script.run.
+       Menambahkan URL ini saja tidak mengganti google.script.run menjadi panggilan API. -->
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx5L4KnxGGeJCL_TSkzkzaEYBrIOhHk49e8BO5PFtyUQeNRhdmvisuvUzk7mNs9Gb8/exec";
+  </script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>NUSA — Dunia Belajar PAUD | DEV</title>
+<style>
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: rgba(0,0,0,0.08);
+    touch-action: manipulation;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  }
+  body {
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(135deg, #E8F8F5 0%, #FFFDE7 100%);
+    color: #2D3436;
+    min-height: 100vh;
+  }
+  .topbar {
+    background: linear-gradient(90deg, #FF6B6B, #FF8E53);
+    color: #fff;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+  }
+  .topbar-left { display: flex; align-items: center; gap: 8px; }
+  .btn-nav {
+    background: rgba(255,255,255,0.25);
+    border: 1.5px solid #fff;
+    color: #fff;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    display: none;
+  }
+  .btn-nav.show { display: inline-block; }
+  .brand { font-size: 17px; font-weight: 900; }
+  .topbar-right { display: flex; align-items: center; gap: 8px; }
+  .pill-name {
+    background: rgba(255,255,255,0.22);
+    border: 1.5px solid #fff;
+    color: #fff;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .pill-star {
+    background: #fff;
+    color: #E67E22;
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-size: 14px;
+    font-weight: 900;
+  }
+
+  .wrap { max-width: 900px; margin: 0 auto; padding: 14px; }
+
+  #welcomeBox {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, #2C73D2, #00C9A7);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+  .welcome-card {
+    background: #fff;
+    border-radius: 26px;
+    padding: 26px 20px;
+    width: 100%;
+    max-width: 400px;
+    text-align: center;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.22);
+  }
+  .welcome-card input {
+    width: 100%;
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 2.5px solid #00C9A7;
+    font-size: 16px;
+    font-weight: 800;
+    text-align: center;
+    background: #F4F9FF;
+  }
+  .btn-go {
+    width: 100%;
+    margin-top: 16px;
+    padding: 14px 20px;
+    border: none;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #FF6B6B, #FF8E53);
+    color: #fff;
+    font-size: 18px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #C0392B;
+  }
+
+  .guide-panel {
+    background: #fff;
+    border-radius: 20px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border: 2.5px solid #4ECDC4;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+    margin-bottom: 14px;
+  }
+  .guide-face {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: #E0F7FA;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    flex-shrink: 0;
+  }
+  .guide-msg { margin: 0 0 8px 0; font-size: 15px; font-weight: 800; line-height: 1.35; }
+  .guide-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .btn-sm {
+    border: none;
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    color: #fff;
+  }
+  .btn-speak { background: #2C73D2; }
+  .mic-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #FEF2F2;
+    color: #DC2626;
+    border: 1.5px solid #FCA5A5;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .mic-pill.active { background: #FEE2E2; border-color: #EF4444; }
+  .sel-voice {
+    border: 1.5px solid #CBD5E1;
+    border-radius: 999px;
+    padding: 4px 9px;
+    font-size: 12px;
+    font-weight: 700;
+    background: #F8FAFC;
+  }
+  .guide-sub { font-size: 11px; color: #64748B; margin-top: 5px; }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .age-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .age-box {
+    background: #fff;
+    border-radius: 20px;
+    padding: 18px 14px;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 5px 14px rgba(0,0,0,0.07);
+    border: 3px solid #4ECDC4;
+  }
+  .age-box.a4 { border-color: #FF6B6B; }
+  .age-box.a5 { border-color: #00C9A7; }
+  .age-box.a6 { border-color: #845EC2; }
+  .age-tag { display: inline-block; padding: 5px 14px; border-radius: 999px; color: #fff; font-weight: 900; font-size: 17px; }
+  .a4 .age-tag { background: #FF6B6B; }
+  .a5 .age-tag { background: #00C9A7; }
+  .a6 .age-tag { background: #845EC2; }
+
+  .mod-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+  .mod-box {
+    background: #fff;
+    border-radius: 18px;
+    padding: 12px 10px;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    border-bottom: 4px solid #CBD5E1;
+    position: relative;
+  }
+  .mod-box.done { border-bottom-color: #00C9A7; background: #F0FFF9; }
+  .mod-badge { position: absolute; top: 8px; left: 8px; background: #FEF3C7; color: #B45309; font-size: 10px; font-weight: 900; padding: 2px 7px; border-radius: 999px; }
+  .mod-kind { display: inline-block; margin-top: 14px; font-size: 10px; font-weight: 800; background: #EEF2FF; color: #4F46E5; padding: 2px 7px; border-radius: 999px; }
+  .mod-ico { font-size: 36px; display: block; margin: 6px 0 3px; }
+  .mod-name { font-size: 13px; font-weight: 800; }
+  .mod-meta { font-size: 11px; color: #64748B; margin-top: 2px; }
+  .mod-star { font-size: 13px; color: #F59E0B; margin-top: 4px; }
+
+  .stage-card { background: #fff; border-radius: 22px; padding: 16px; box-shadow: 0 6px 18px rgba(0,0,0,0.08); min-height: 280px; }
+  .pbar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+  .pbar-bg { flex: 1; height: 11px; background: #E2E8F0; border-radius: 999px; overflow: hidden; }
+  .pbar-val { height: 100%; width: 10%; background: linear-gradient(90deg, #00C9A7, #38BDF8); transition: width 0.25s; }
+  .pbar-num { font-size: 12px; font-weight: 900; color: #2563EB; background: #EFF6FF; padding: 2px 9px; border-radius: 999px; }
+
+  .opt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 12px; margin-top: 12px; }
+  .opt-item { background: #F8FAFC; border: 2.5px solid #E2E8F0; border-radius: 18px; padding: 14px 8px; text-align: center; cursor: pointer; box-shadow: 0 3px 0 #E2E8F0; }
+  .opt-item.good { background: #DCFCE7; border-color: #16A34A; box-shadow: 0 3px 0 #16A34A; }
+  .opt-item.bad { background: #FEE2E2; border-color: #DC2626; }
+  .opt-pic { font-size: 46px; min-height: 58px; display: flex; align-items: center; justify-content: center; }
+  .opt-title { font-size: 15px; font-weight: 800; margin-top: 6px; }
+
+  .row-flex { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+  .box-slot, .box-piece { width: 88px; height: 88px; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; }
+  .box-slot { border: 2.5px dashed #94A3B8; background: #F1F5F9; }
+  .box-slot.ok { border-style: solid; border-color: #10B981; background: #ECFDF5; }
+  .box-piece { background: #fff; border: 2.5px solid #F97316; box-shadow: 0 3px 0 #F97316; }
+  .box-piece.sel { border-color: #2563EB; background: #EFF6FF; transform: scale(1.05); }
+  .box-piece.done { opacity: 0.25; pointer-events: none; }
+
+  .mem-board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 360px; margin: 0 auto; }
+  .mem-tile { aspect-ratio: 1 / 1; background: linear-gradient(135deg, #6366F1, #8B5CF6); color: #fff; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 34px; cursor: pointer; box-shadow: 0 4px 0 #4338CA; }
+  .mem-tile.open, .mem-tile.pair { background: #fff; color: #1E293B; border: 2.5px solid #10B981; box-shadow: 0 4px 0 #10B981; }
+
+  .bin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .bin-box { border: 2.5px solid #06B6D4; background: #ECFEFF; border-radius: 16px; padding: 12px; text-align: center; cursor: pointer; }
+  .bin-box.b2 { border-color: #F97316; background: #FFF7ED; }
+  .bin-drop { min-height: 30px; font-size: 22px; margin-top: 6px; }
+
+  .tap-area { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding: 14px; background: #F0FDF4; border-radius: 16px; }
+  .tap-obj { font-size: 40px; padding: 8px; border-radius: 14px; background: #fff; border: 2.5px solid transparent; cursor: pointer; position: relative; }
+  .tap-obj.picked { border-color: #10B981; background: #DCFCE7; }
+  .tap-num { position: absolute; top: -7px; right: -7px; width: 22px; height: 22px; border-radius: 50%; background: #EF4444; color: #fff; font-size: 12px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+
+  .seq-bar { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; padding: 12px; background: #F8FAFC; border-radius: 16px; margin-bottom: 12px; }
+  .seq-cell { width: 54px; height: 54px; border-radius: 12px; background: #fff; border: 2px solid #CBD5E1; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 900; }
+  .seq-cell.ask { border-style: dashed; border-color: #EF4444; background: #FEF2F2; color: #EF4444; }
+  .seq-cell.ans { border-color: #10B981; background: #ECFDF5; }
+
+  .syl-row { display: flex; justify-content: center; gap: 10px; margin: 12px 0; }
+  .syl-box { min-width: 74px; height: 54px; border-radius: 12px; border: 2.5px dashed #8B5CF6; background: #F5F3FF; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 900; color: #7C3AED; padding: 0 10px; }
+  .syl-box.ok { border-style: solid; border-color: #10B981; background: #ECFDF5; color: #059669; }
+  .syl-chip { padding: 10px 18px; border-radius: 12px; border: 2.5px solid #8B5CF6; background: #fff; font-size: 20px; font-weight: 900; cursor: pointer; box-shadow: 0 3px 0 #8B5CF6; }
+  .syl-chip.used { opacity: 0.25; pointer-events: none; }
+
+  .maze-map { display: grid; grid-template-columns: repeat(5, 46px); gap: 5px; justify-content: center; margin: 8px auto 12px; }
+  .maze-sq { width: 46px; height: 46px; border-radius: 10px; background: #F1F5F9; border: 2px solid #CBD5E1; display: flex; align-items: center; justify-content: center; font-size: 24px; }
+  .maze-sq.tree { background: #64748B; border-color: #334155; }
+  .maze-sq.target { background: #FEF9C3; border-color: #EAB308; }
+  .pad-box { display: grid; grid-template-columns: repeat(3, 52px); gap: 6px; justify-content: center; }
+  .pad-btn { height: 46px; border: none; border-radius: 12px; background: #2563EB; color: #fff; font-size: 19px; font-weight: 900; cursor: pointer; box-shadow: 0 3px 0 #1D4ED8; }
+
+  #doneModal { position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px; }
+  #doneModal.show { display: flex; }
+  .done-card { background: #fff; border-radius: 24px; padding: 24px 18px; max-width: 350px; width: 100%; text-align: center; }
+  .btn-next { margin-top: 12px; padding: 11px 22px; border: none; border-radius: 999px; background: #10B981; color: #fff; font-size: 15px; font-weight: 800; cursor: pointer; }
+
+  /* NUSA Premium UI/UX DEV R2 — visual layer only; existing IDs and learning logic retained */
+  :root{--nusa-green:#0F5132;--nusa-gold:#D4A017;--nusa-ivory:#FDF8F0;--nusa-ink:#18352a;--nusa-muted:#64756d;--nusa-line:#e4eae5;--nusa-shadow:0 12px 32px rgba(22,54,39,.08)}
+  body{background:#f5f7f4;color:var(--nusa-ink);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+  .topbar{background:rgba(255,255,255,.96);color:var(--nusa-ink);padding:14px clamp(14px,3vw,32px);border-bottom:1px solid var(--nusa-line);box-shadow:0 4px 20px rgba(20,55,35,.05);backdrop-filter:blur(12px)}
+  .topbar-left,.topbar-right{gap:10px;min-width:0}.brand{font-size:clamp(14px,2vw,19px);font-weight:850;letter-spacing:-.35px;color:var(--nusa-green)}
+  .btn-nav{background:#edf4ee;color:var(--nusa-green);border:1px solid #d7e5da;padding:8px 13px}.pill-name{background:#f4f7f3;color:var(--nusa-green);border:1px solid #dfe8df;padding:8px 12px}.pill-star{background:#fff7df;color:#8b6500;border:1px solid #f1df9c;padding:7px 12px}
+  .wrap{max-width:1120px;padding:clamp(14px,3vw,30px);}
+  #welcomeBox{background:radial-gradient(circle at 15% 15%,#e6f2e7 0,transparent 38%),radial-gradient(circle at 85% 85%,#f7eac4 0,transparent 38%),#f6f8f5}
+  .welcome-card{border:1px solid rgba(15,81,50,.09);border-radius:28px;padding:32px 24px;box-shadow:0 24px 70px rgba(15,81,50,.13)}
+  .welcome-card h2{color:var(--nusa-green)!important;letter-spacing:-.7px;font-size:clamp(23px,5vw,30px)}
+  .welcome-card input{border:1.5px solid #d6e3d8;background:#fbfdfb;border-radius:14px;outline:none}
+  .welcome-card input:focus{border-color:var(--nusa-green);box-shadow:0 0 0 3px rgba(15,81,50,.1)}
+  .btn-go{background:linear-gradient(135deg,#0f5132,#24754b);box-shadow:0 5px 0 #093b24;border-radius:14px;font-size:15px;letter-spacing:.2px}
+  .guide-panel{border:1px solid var(--nusa-line);border-left:4px solid var(--nusa-gold);border-radius:18px;padding:16px 18px;box-shadow:var(--nusa-shadow);margin-bottom:22px;align-items:flex-start}
+  .guide-face{background:#edf5ee;border:1px solid #dbe9dc;width:52px;height:52px;font-size:29px}
+  .guide-msg{font-size:15px;color:#234332;line-height:1.5;margin:1px 0 10px}
+  .btn-sm{border-radius:10px;padding:8px 12px}.btn-speak{background:var(--nusa-green)}
+  .mic-pill{background:#f3f7f2;color:#42634b;border:1px solid #dce8dd}.mic-pill.active{background:#fff2f0;border-color:#f3b5ae}
+  .sel-voice{background:#fff;border:1px solid #dbe4dc;border-radius:10px;padding:7px 10px;color:#344b3c;max-width:100%}
+  .guide-sub{color:var(--nusa-muted);font-size:11px}
+  #viewAge:before{content:'Pilih perjalanan belajarmu';display:block;font-size:clamp(22px,4vw,30px);font-weight:850;letter-spacing:-.8px;color:var(--nusa-green);margin:2px 0 6px}
+  #viewAge:after{content:'Materi bertahap sesuai usia, dirancang untuk belajar sambil bermain.';display:block;font-size:14px;color:var(--nusa-muted);margin:0 0 18px;line-height:1.5}
+  .age-list{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .age-box{border:1px solid var(--nusa-line)!important;border-top:4px solid var(--age-accent)!important;border-radius:22px;padding:24px 18px 22px;box-shadow:var(--nusa-shadow);text-align:left;transition:transform .18s ease,box-shadow .18s ease;min-width:0;position:relative;overflow:hidden}
+  .age-box:after{content:'';position:absolute;width:115px;height:115px;right:-38px;bottom:-48px;border-radius:50%;background:var(--age-tint);pointer-events:none}
+  .age-box.a4{--age-accent:#d98a78;--age-tint:#fff0eb}.age-box.a5{--age-accent:#329b72;--age-tint:#eaf7ef}.age-box.a6{--age-accent:#6788c4;--age-tint:#edf2ff}
+  .age-box:hover{transform:translateY(-3px);box-shadow:0 18px 38px rgba(22,54,39,.12)}
+  .age-tag{background:var(--age-accent)!important;font-size:12px;padding:7px 11px;letter-spacing:.1px}
+  .age-box h3{font-size:17px;line-height:1.35;color:#233d2e}
+  .age-box p{font-size:12px!important;line-height:1.7;color:#66776d!important;margin-top:8px!important;position:relative;z-index:1}
+  .age-box>div[style*="font-size:44px"]{font-size:42px!important;margin:18px 0 10px!important;position:relative;z-index:1}
+  .mod-list{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+  .mod-box{border:1px solid var(--nusa-line);border-bottom:3px solid #dce5dd;border-radius:18px;padding:16px 12px 14px;box-shadow:0 6px 18px rgba(22,54,39,.045);transition:transform .16s ease,box-shadow .16s ease}
+  .mod-box:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(22,54,39,.09)}.mod-box.done{border-bottom-color:#329b72;background:#f3faf4}
+  .mod-badge{background:#fff5d7;color:#846000}.mod-kind{background:#edf5ee;color:var(--nusa-green)}.mod-name{font-size:14px;line-height:1.4;color:#244332}.mod-meta{line-height:1.5}
+  .stage-card{border:1px solid var(--nusa-line);border-radius:22px;box-shadow:var(--nusa-shadow);padding:clamp(14px,3vw,26px)}
+  .pbar-val{background:linear-gradient(90deg,#0f5132,#75b78d)}.pbar-num{color:var(--nusa-green);background:#edf5ee}
+  .opt-item{border-width:1.5px;box-shadow:0 3px 0 #e5ebe5}.opt-item.good{box-shadow:0 3px 0 #16a34a}
+  .btn-next{background:var(--nusa-green);box-shadow:0 3px 0 #093b24}
+  button,select,.age-box,.mod-box,.opt-item,.tap-obj,.box-piece,.pad-btn,.bin-box{transition:background-color .15s ease,border-color .15s ease,transform .15s ease}
+  button:focus-visible,select:focus-visible,.age-box:focus-visible,.mod-box:focus-visible{outline:3px solid rgba(212,160,23,.6);outline-offset:3px}
+  @media(max-width:720px){.age-list{grid-template-columns:1fr;gap:12px}.age-box{padding:18px 16px}.age-box>div[style*="font-size:44px"]{display:inline-block;vertical-align:middle;margin:10px 12px 4px 0!important}.age-box h3{display:inline-block;vertical-align:middle;max-width:calc(100% - 90px)}.age-box p{margin-top:6px!important}.mod-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mod-box{padding:14px 8px}.guide-panel{gap:10px;padding:13px}.guide-actions{gap:6px}.sel-voice{font-size:11px}}
+  @media(max-width:420px){.topbar{padding:11px 10px}.brand{font-size:12px;max-width:175px;line-height:1.3}.topbar-right{gap:5px}.pill-name{font-size:11px;padding:7px 8px;max-width:125px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pill-star{font-size:12px;padding:7px 8px}.wrap{padding:12px}.mod-list{grid-template-columns:repeat(2,minmax(0,1fr))}.mod-name{font-size:12px}.guide-face{width:42px;height:42px;font-size:24px}.guide-msg{font-size:14px}}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+
+
+/* R3 AUTH GATE — DEV candidate */
+body.auth-locked #welcomeBox, body.auth-locked .topbar, body.auth-locked .wrap, body.auth-locked #doneModal { display:none !important; }
+#authGate{position:fixed;inset:0;z-index:99999;overflow:auto;background:linear-gradient(135deg,#fdf8f0 0%,#edf4ee 100%);display:flex;align-items:center;justify-content:center;padding:22px;font-family:inherit;color:#173b2b}
+#authGate[hidden]{display:none!important}.auth-shell{width:min(980px,100%);display:grid;grid-template-columns:1fr 1fr;background:#fff;border:1px solid #e5e7eb;border-radius:26px;overflow:hidden;box-shadow:0 24px 70px #183d2a20}.auth-brand{padding:38px;background:linear-gradient(150deg,#0f5132,#174d38);color:#fff;display:flex;flex-direction:column;justify-content:space-between;min-height:510px}.auth-mark{display:flex;align-items:center;gap:12px}.auth-mark-icon{width:48px;height:48px;border-radius:15px;background:#f7e3b0;color:#0f5132;display:grid;place-items:center;font-size:26px}.auth-brand h1{font-size:30px;line-height:1.15;margin:28px 0 10px}.auth-brand p{color:#e2eee6;line-height:1.7}.auth-illustration{font-size:72px;text-align:center;margin:25px 0 10px}.auth-form-wrap{padding:38px;display:flex;flex-direction:column;justify-content:center}.auth-tabs{display:flex;background:#f3f5f2;border-radius:12px;padding:4px;gap:4px;margin-bottom:24px}.auth-tab{flex:1;border:0;border-radius:9px;padding:11px 8px;font-weight:700;background:transparent;color:#53665a;cursor:pointer}.auth-tab.active{background:#fff;color:#0f5132;box-shadow:0 2px 8px #0000000c}.auth-form-wrap h2{margin:0 0 8px;font-size:25px;color:#0f5132}.auth-help{font-size:13px;color:#64748b;line-height:1.5;margin:0 0 22px}.auth-field{display:block;margin:0 0 14px;font-size:13px;font-weight:700;color:#334155}.auth-field input,.auth-field select{display:block;width:100%;box-sizing:border-box;border:1px solid #d8e1da;border-radius:11px;padding:13px 14px;margin-top:7px;font:inherit;font-weight:400;background:#fff;color:#172b21;outline:none}.auth-field input:focus,.auth-field select:focus{border-color:#0f5132;box-shadow:0 0 0 3px #0f51321a}.auth-submit{width:100%;border:0;border-radius:11px;padding:14px;background:#0f5132;color:#fff;font-weight:800;font-size:15px;cursor:pointer;margin-top:6px}.auth-submit:disabled{opacity:.6;cursor:wait}.auth-status{min-height:22px;font-size:13px;color:#b42318;margin-top:12px}.auth-foot{font-size:11px;color:#94a3b8;margin-top:20px;text-align:center}.auth-panel[hidden]{display:none!important}
+@media(max-width:700px){#authGate{padding:12px;align-items:flex-start}.auth-shell{grid-template-columns:1fr;border-radius:20px;margin:auto}.auth-brand{min-height:0;padding:22px}.auth-brand h1{font-size:24px;margin:18px 0 6px}.auth-illustration{font-size:42px;margin:8px 0}.auth-brand p{margin:0;font-size:13px}.auth-form-wrap{padding:24px 20px}.auth-form-wrap h2{font-size:22px}}
+
+
+  /* NUSA UI/UX refresh R4.3 — DEV only */
+  :root { --nusa-green:#0f5132; --nusa-gold:#d4a017; --nusa-ink:#20342a; --nusa-muted:#647568; --nusa-line:#e4ebe5; --nusa-surface:#ffffff; }
+  body { background:#f4f7f3 !important; color:var(--nusa-ink); line-height:1.5; }
+  .topbar { background:var(--nusa-green) !important; box-shadow:0 5px 18px #173d2a1c; padding:13px clamp(14px,3vw,28px); }
+  .brand { letter-spacing:-.3px; }
+  .wrap { max-width:1080px; padding:clamp(14px,2.5vw,26px); }
+  .guide-panel,.stage-card,.age-box,.mod-box,.welcome-card { border:1px solid var(--nusa-line) !important; border-radius:20px !important; box-shadow:0 8px 24px #183d2a0b !important; }
+  .guide-panel { border-left:4px solid var(--nusa-gold) !important; }
+  .guide-face { background:#f5f0df; }
+  .guide-msg { color:#263c2e; }
+  .age-list { grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr)); gap:16px; }
+  .age-box { padding:24px 18px; transition:transform .18s ease,box-shadow .18s ease; border-top:4px solid var(--nusa-green) !important; border-bottom:0 !important; }
+  .age-box.a4,.age-box.a5,.age-box.a6 { border-color:var(--nusa-green) !important; }
+  .age-box:hover,.mod-box:hover { transform:translateY(-3px); box-shadow:0 14px 28px #183d2a14 !important; }
+  .age-box:focus-visible,.mod-box:focus-visible,.opt-item:focus-visible,button:focus-visible { outline:3px solid #d4a017; outline-offset:3px; }
+  .a4 .age-tag,.a5 .age-tag,.a6 .age-tag { background:var(--nusa-green) !important; }
+  .mod-list { grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr)); gap:14px; }
+  .mod-box { padding:18px 14px 15px; border-bottom:0 !important; border-top:4px solid #d9e4da !important; transition:transform .18s ease,box-shadow .18s ease; }
+  .mod-box.done { background:#f0f8f1 !important; border-top-color:#2e7d4f !important; }
+  .mod-badge { background:#f8f0d9 !important; color:#6c5414 !important; font-size:10px; padding:4px 8px; }
+  .mod-kind { background:#edf4ee !important; color:var(--nusa-green) !important; border-radius:7px; padding:4px 8px; }
+  .mod-ico { font-size:40px; margin:10px 0 7px; }
+  .mod-name { font-size:14px; line-height:1.35; color:#21392a; }
+  .mod-meta { margin-top:6px; color:#657569; font-size:12px; }
+  .mod-star { margin-top:8px; letter-spacing:2px; }
+  .stage-card { padding:clamp(16px,3vw,28px); background:#fff; }
+  .pbar-row { gap:12px; }
+  .pbar-bg { height:10px; background:#e8eee8; }
+  .pbar-val { background:linear-gradient(90deg,#0f5132,#72a77d) !important; }
+  .pbar-num { background:#edf4ee; color:#0f5132; font-variant-numeric:tabular-nums; padding:5px 11px; }
+  #stageBody h3 { color:#203b2b; font-size:clamp(20px,3vw,26px); line-height:1.4; max-width:720px; margin:8px auto 20px !important; }
+  .opt-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr)); gap:14px; }
+  .opt-item { background:#fbfcfa; border:2px solid #e1e9e1; border-radius:18px; padding:16px 10px; box-shadow:0 3px 0 #e1e9e1; min-height:128px; transition:transform .15s,border-color .15s,background .15s; }
+  .opt-item:hover { transform:translateY(-2px); border-color:#91b49a; }
+  .opt-item.good { background:#edf8ef !important; border-color:#398352 !important; box-shadow:0 3px 0 #398352 !important; }
+  .opt-item.bad { background:#fff1ef !important; border-color:#cf5b4d !important; box-shadow:0 3px 0 #cf5b4d !important; }
+  .opt-pic { font-size:clamp(38px,5vw,50px); min-height:62px; }
+  .opt-title { color:#253b2c; font-size:15px; line-height:1.35; }
+  .btn-go,.auth-submit { background:var(--nusa-green) !important; box-shadow:none !important; border-radius:13px !important; }
+  .btn-go:hover,.auth-submit:hover { background:#0b4027 !important; }
+  .welcome-card { padding:clamp(22px,4vw,34px); }
+  .welcome-card input { border:1.5px solid #d7e4d8 !important; border-radius:12px !important; }
+  .btn-nav { border-radius:10px !important; }
+  .box-slot,.box-piece { border-radius:14px; }
+  .mem-tile { background:linear-gradient(135deg,#0f5132,#4e8963); box-shadow:0 4px 0 #0b4027; }
+  .mem-tile.open,.mem-tile.pair { box-shadow:0 4px 0 #398352; }
+  @media(max-width:600px) {
+    .topbar { flex-wrap:wrap; }
+    .topbar-right { gap:5px; }
+    .pill-name { max-width:130px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .wrap { padding:12px; }
+    .guide-panel { align-items:flex-start; }
+    .guide-face { width:46px;height:46px;font-size:27px; }
+    .mod-list { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .mod-box { padding:15px 9px 12px; border-radius:16px !important; }
+    .mod-ico { font-size:34px; }
+    .mod-name { font-size:12px; }
+    .opt-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .opt-item { padding:12px 7px; min-height:112px; }
+    .opt-title { font-size:13px; }
+    .stage-card { border-radius:17px !important; }
+  }
+  @media(prefers-reduced-motion:reduce) {
+    *,*::before,*::after { transition:none !important; animation:none !important; scroll-behavior:auto !important; }
+  }
+</style>
+</head>
+<body class="auth-locked">
+<div id="authGate">
+  <div class="auth-shell">
+    <section class="auth-brand"><div><div class="auth-mark"><div class="auth-mark-icon">✦</div><div><strong style="font-size:20px;letter-spacing:1px">NUSA</strong><div style="font-size:11px;color:#f7e3b0;letter-spacing:1px">DUNIA BELAJAR PAUD</div></div></div><h1>Belajar, bermain, dan bertumbuh bersama.</h1><p>Ruang belajar yang aman dan menyenangkan untuk guru serta anak usia dini.</p></div><div><div class="auth-illustration">📚 🌱 🎨</div><p style="font-size:12px;margin:0">Menumbuhkan Potensi, Membangun Generasi.</p></div></section>
+    <section class="auth-form-wrap"><div class="auth-tabs"><button class="auth-tab active" id="tabTeacher" type="button">Guru</button><button class="auth-tab" id="tabChild" type="button">Anak</button></div>
+      <div id="teacherPanel" class="auth-panel"><h2>Masuk Guru</h2><p class="auth-help">Gunakan username dan password akun guru.</p><label class="auth-field">Username<input id="authTeacherUser" autocomplete="username" maxlength="60" placeholder="Masukkan username"></label><label class="auth-field">Password<input id="authTeacherPass" type="password" autocomplete="current-password" maxlength="200" placeholder="Masukkan password"></label><button class="auth-submit" id="btnTeacherLogin" type="button">Masuk sebagai Guru</button></div>
+      <div id="childPanel" class="auth-panel" hidden><h2>Halo, Adik Pintar!</h2><p class="auth-help">Pilih profilmu, lalu masukkan PIN pribadi.</p><label class="auth-field">Pilih profil anak<select id="authChildSelect"><option value="">Memuat profil...</option></select></label><label class="auth-field">PIN anak<input id="authChildPin" inputmode="numeric" type="password" autocomplete="off" maxlength="8" placeholder="Masukkan PIN"></label><button class="auth-submit" id="btnChildLogin" type="button">Mulai Belajar</button></div>
+      <div class="auth-status" id="authStatus" role="status" aria-live="polite"></div><div class="auth-foot">Akses DEV • Akun dikelola oleh admin/guru berwenang</div></section>
+  </div>
+</div>
+
+<div id="childAdminPanel" hidden style="position:fixed;right:16px;bottom:16px;z-index:99990;width:min(520px,calc(100vw - 32px));max-height:88vh;overflow:auto;background:#fff;border:1px solid #dbe5dc;border-radius:18px;padding:18px;box-shadow:0 18px 55px #173b2b25;color:#173b2b;font-family:inherit">
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px"><strong style="font-size:18px">Manajemen Siswa</strong><button id="btnCloseChildAdmin" type="button" style="border:0;background:#edf4ee;border-radius:9px;padding:7px 10px;cursor:pointer">Tutup</button></div>
+  <p style="font-size:12px;color:#64748b;line-height:1.5;margin:7px 0 12px">Kelola akun siswa. Menonaktifkan akun tidak menghapus data. PIN hanya disimpan sebagai hash.</p>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0"><strong>Daftar siswa</strong><button id="btnRefreshChildList" type="button" style="border:1px solid #dbe5dc;background:#f5faf6;border-radius:9px;padding:7px 10px;cursor:pointer">Muat ulang</button></div>
+  <div id="childManagementList" style="display:grid;gap:8px;margin-bottom:16px"><div style="font-size:12px;color:#64748b">Daftar akan dimuat setelah login guru.</div></div>
+  <div style="border-top:1px solid #e5ece7;padding-top:14px"><strong id="childFormHeading">Tambah siswa</strong><input id="editingChildId" type="hidden" value="">
+  <label class="auth-field">Nama lengkap<input id="newChildFullName" maxlength="100" value=""></label>
+  <label class="auth-field">Nama panggilan<input id="newChildNickname" maxlength="50" value=""></label>
+  <label class="auth-field">Usia<select id="newChildAge"><option value="4">4 tahun</option><option value="5" selected>5 tahun</option><option value="6">6 tahun</option></select></label>
+  <label class="auth-field">Kelas/kelompok<input id="newChildClass" maxlength="40" value=""></label>
+  <label class="auth-field">PIN anak (4–8 angka)<input id="newChildPin" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password" placeholder="Wajib saat tambah; kosongkan jika tidak reset PIN"></label>
+  <label style="display:flex;align-items:center;gap:8px;font-size:13px;margin:4px 0 10px"><input id="newChildActive" type="checkbox" checked> Akun siswa aktif</label>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="btnSaveChildProfile" class="auth-submit" type="button" style="flex:1">Tambah siswa</button><button id="btnCancelChildEdit" type="button" hidden style="border:1px solid #dbe5dc;background:#f5faf6;border-radius:10px;padding:10px 14px;cursor:pointer">Batal edit</button></div></div>
+  <div id="childAdminStatus" role="status" aria-live="polite" style="font-size:12px;line-height:1.5;margin-top:10px"></div>
+</div>
+
+<div id="welcomeBox">
+  <div class="welcome-card">
+    <div style="font-size:56px;">🎒🌟</div>
+    <h2 style="margin:6px 0;color:#2563EB;">NUSA — Dunia Belajar PAUD</h2>
+    <p style="margin:0;font-size:13px;color:#64748B;">30 Modul Interaktif Usia 4, 5 & 6 Tahun</p>
+    <input type="text" id="inputChildName" placeholder="Nama panggilan Adik (opsional)" maxlength="20">
+    <button type="button" class="btn-go" id="btnStartNow">▶️ MULAI BELAJAR</button>
+  </div>
+</div>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <button type="button" class="btn-nav" id="btnBackTop">⬅ Kembali</button>
+    <span class="brand" id="topTitle">🌟 NUSA — Dunia Belajar PAUD</span>
+  </div>
+  <div class="topbar-right">
+    <button type="button" class="pill-name" id="btnEditName">👦 <span id="topName">Adik Pintar</span></button>
+    <span class="pill-star">⭐ <span id="topStars">0</span></span>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="guide-panel">
+    <div class="guide-face" id="guideFace">👩‍🏫</div>
+    <div style="flex:1;">
+      <p class="guide-msg" id="guideMsg">Halo! Silakan pilih usia 4, 5, atau 6 tahun.</p>
+      <div class="guide-actions">
+        <button type="button" class="btn-sm btn-speak" id="btnRepeat">🔊 Ulangi Suara</button>
+        <span class="mic-pill" id="micBadge">🎙️ Mic Siap</span>
+        <select class="sel-voice" id="selVoiceMode">
+          <option value="server">Suara Alami (Server)</option>
+          <option value="device">Suara Tablet</option>
+          <option value="off">Teks & Nada</option>
+        </select>
+      </div>
+      <div class="guide-sub" id="guideSub">Siap</div>
+    </div>
+  </div>
+
+  <div id="viewAge" class="view active">
+    <div class="age-list">
+      <div class="age-box a4" data-age="4">
+        <div class="age-tag">Usia 4 Tahun</div>
+        <div style="font-size:44px;margin:8px 0;">🧸</div>
+        <h3 style="margin:4px 0;">TK A Awal (10 Modul)</h3>
+        <p style="margin:0;font-size:12px;color:#64748B;">Warna, Bentuk, Hitung 1-5, Vokal, Hewan, Buah, Bayangan & Kebiasaan.</p>
+      </div>
+      <div class="age-box a5" data-age="5">
+        <div class="age-tag">Usia 5 Tahun</div>
+        <div style="font-size:44px;margin:8px 0;">🚀</div>
+        <h3 style="margin:4px 0;">TK A / TK B (10 Modul)</h3>
+        <p style="margin:0;font-size:12px;color:#64748B;">Angka 6-10, Konsonan, Pola, Kendaraan, Profesi, Cuaca, Emosi & Posisi.</p>
+      </div>
+      <div class="age-box a6" data-age="6">
+        <div class="age-tag">Usia 6 Tahun</div>
+        <div style="font-size:44px;margin:8px 0;">🎓</div>
+        <h3 style="margin:4px 0;">Persiapan SD (10 Modul)</h3>
+        <p style="margin:0;font-size:12px;color:#64748B;">Suku Kata, Angka 11-20, Tambah & Kurang, Bendera, Jam, Labirin & Urutan.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="viewModules" class="view">
+    <div class="mod-list" id="modList"></div>
+  </div>
+
+  <div id="viewStage" class="view">
+    <div class="stage-card">
+      <div class="pbar-row">
+        <div class="pbar-bg"><div class="pbar-val" id="pbarVal"></div></div>
+        <span class="pbar-num" id="pbarNum">1 / 1</span>
+      </div>
+      <div id="stageBody"></div>
+    </div>
+  </div>
+</div>
+
+<div id="doneModal">
+  <div class="done-card">
+    <div style="font-size:54px;">🏆</div>
+    <h3 style="margin:6px 0;color:#059669;">Hebat Sekali!</h3>
+    <p id="doneText" style="margin:0;font-size:14px;color:#334155;"></p>
+    <div style="font-size:26px;margin:8px 0;">⭐⭐⭐</div>
+    <button type="button" class="btn-next" id="btnCloseDone">Pilih Modul Lain</button>
+  </div>
+</div>
+
+<script>
+
+(function() {
+  // DEV diagnostic: surface runtime errors instead of silently leaving navigation unusable.
+  window.addEventListener('error', function(ev) {
+    try {
+      var status = document.getElementById('guideSub');
+      if (status) status.textContent = 'Kesalahan aplikasi: ' + (ev.message || 'JavaScript error') + (ev.lineno ? ' (baris ' + ev.lineno + ')' : '');
+    } catch (_) {}
+  });
+  var mem = {};
+  function putVal(k, v) {
+    mem[k] = v;
+    try { localStorage.setItem(k, v); } catch (e) {}
+  }
+  function getVal(k) {
+    if (mem[k] !== undefined) return mem[k];
+    try { return localStorage.getItem(k) || ''; } catch (e) { return ''; }
+  }
+
+  var childName = getVal('paud2026_name');
+  var voiceMode = getVal('paud2026_vmode') || 'server';
+  var completed = {};
+  try { completed = JSON.parse(getVal('paud2026_done') || '{}'); } catch (e) { completed = {}; }
+
+  function callName() { return childName ? childName : 'Adik Pintar'; }
+  function refreshTop() {
+    var nEl = document.getElementById('topName');
+    var sEl = document.getElementById('topStars');
+    if (nEl) nEl.textContent = callName();
+    if (sEl) sEl.textContent = String(Object.keys(completed).length * 3);
+  }
+  refreshTop();
+
+  var audioCtx = null;
+  function tone(good) {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      var o = audioCtx.createOscillator();
+      var g = audioCtx.createGain();
+      o.connect(g); g.connect(audioCtx.destination);
+      var now = audioCtx.currentTime;
+      if (good) {
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(523, now);
+        o.frequency.setValueAtTime(659, now + 0.1);
+        o.frequency.setValueAtTime(784, now + 0.2);
+        g.gain.setValueAtTime(0.2, now);
+        g.gain.exponentialRampToValueAtTime(0.01, now + 0.38);
+        o.start(now); o.stop(now + 0.38);
+      } else {
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(200, now);
+        g.gain.setValueAtTime(0.14, now);
+        g.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+        o.start(now); o.stop(now + 0.22);
+      }
+    } catch (e) {}
+  }
+
+  var lastSpoken = 'Halo! Silakan pilih usia 4, 5, atau 6 tahun.';
+  var lastVoiceHandler = null;
+  var autoMicEnabled = false;
+  var isSpeakingAudio = false;
+  var micGuardUntil = 0;
+  var micStartTimer = null;
+  var nextStepTimer = null;
+
+  var mp3Player = new Audio();
+  var mp3Cache = {};
+  var playToken = 0;
+
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var rec = null;
+  var recActive = false;
+
+  if (SR) {
+    rec = new SR();
+    rec.lang = 'id-ID';
+    rec.interimResults = true;
+    rec.maxAlternatives = 3;
+
+    rec.onstart = function() {
+      recActive = true;
+      micGuardUntil = Date.now() + 450;
+      var mb = document.getElementById('micBadge');
+      if (mb) { mb.className = 'mic-pill active'; mb.textContent = '🎙️ Mendengarkan...'; }
+      setSub('Silakan ucapkan jawaban Adik...');
+    };
+
+    rec.onresult = function(e) {
+      if (isSpeakingAudio || Date.now() < micGuardUntil) return;
+      var full = '';
+      var isFinal = false;
+      for (var i = e.resultIndex; i < e.results.length; i++) {
+        full += (e.results[i][0] && e.results[i][0].transcript) ? e.results[i][0].transcript : '';
+        if (e.results[i].isFinal) isFinal = true;
+      }
+      // Proses jawaban hanya setelah ucapan final agar transkrip sementara
+      // tidak langsung memilih jawaban yang keliru.
+      if (!isFinal) return;
+      var clean = full.toLowerCase().trim();
+      if (!clean) return;
+      setSub('Terdengar: "' + clean + '"');
+      if (lastVoiceHandler) {
+        lastVoiceHandler(clean);
+      }
+    };
+
+    rec.onerror = function() {
+      recActive = false;
+      var mb = document.getElementById('micBadge');
+      if (mb) { mb.className = 'mic-pill'; mb.textContent = '🎙️ Mic Siap'; }
+    };
+
+    rec.onend = function() {
+      recActive = false;
+      var mb = document.getElementById('micBadge');
+      if (mb) { mb.className = 'mic-pill'; mb.textContent = '🎙️ Mic Siap'; }
+      if (autoMicEnabled && lastVoiceHandler && !isSpeakingAudio) {
+        micStartTimer = setTimeout(function() {
+          if (autoMicEnabled && lastVoiceHandler && !isSpeakingAudio && !recActive) {
+            try { rec.start(); } catch (err) {}
+          }
+        }, 500);
+      }
+    };
+  }
+
+  function stopMicCompletely() {
+    autoMicEnabled = false;
+    clearTimeout(micStartTimer);
+    if (rec && recActive) {
+      try { rec.abort(); } catch (e) { try { rec.stop(); } catch (e2) {} }
+    }
+    recActive = false;
+    var mb = document.getElementById('micBadge');
+    if (mb) { mb.className = 'mic-pill'; mb.textContent = '🎙️ Mic Siap'; }
+  }
+
+  function beginAutoMic() {
+    if (!rec || !autoMicEnabled || !lastVoiceHandler || isSpeakingAudio) return;
+    if (recActive) return;
+    try { rec.start(); } catch (e) {}
+  }
+
+  var selVoice = document.getElementById('selVoiceMode');
+  if (selVoice) selVoice.value = voiceMode;
+
+  function setSub(txt) {
+    var el = document.getElementById('guideSub');
+    if (el) el.textContent = txt;
+  }
+
+  function stopVoice() {
+    playToken++;
+    isSpeakingAudio = false;
+    try {
+      mp3Player.onended = null;
+      mp3Player.onerror = null;
+      mp3Player.pause();
+    } catch (e) {}
+    try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) {}
+    var gf = document.getElementById('guideFace');
+    if (gf) gf.textContent = '👩‍🏫';
+  }
+
+  function runDeviceSpeech(txt, tok, after) {
+    try {
+      if (!window.speechSynthesis) {
+        if (tok === playToken && after) after();
+        return;
+      }
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(txt);
+      u.lang = 'id-ID';
+      u.rate = 0.94;
+      u.pitch = 1.0;
+      var list = window.speechSynthesis.getVoices() || [];
+      for (var i = 0; i < list.length; i++) {
+        var lang = (list[i].lang || '').toLowerCase().replace('_', '-');
+        if (lang === 'id-id' || lang.indexOf('id') === 0) { u.voice = list[i]; break; }
+      }
+      var finished = false;
+      var speechSafetyTimer = setTimeout(function() {
+        finishNow();
+      }, Math.max(7000, txt.length * 150));
+      var finishNow = function() {
+        if (finished || tok !== playToken) return;
+        finished = true;
+        clearTimeout(speechSafetyTimer);
+        isSpeakingAudio = false;
+        var gf = document.getElementById('guideFace');
+        if (gf) gf.textContent = '👩‍🏫';
+        if (after) after();
+      };
+      u.onend = finishNow;
+      u.onerror = finishNow;
+      window.speechSynthesis.speak(u);
+      setSub('Suara tablet aktif');
+    } catch (e) {
+      if (tok === playToken && after) after();
+    }
+  }
+
+  function playDataUrlSafely(dataUrl, fallbackTxt, tok, onDone) {
+    if (tok !== playToken) return;
+    var finished = false;
+    var safetyEnd = setTimeout(function() {
+      if (finished || tok !== playToken) return;
+      finished = true;
+      try { mp3Player.pause(); } catch (e) {}
+      setSub('Audio server lambat; mencoba suara perangkat...');
+      runDeviceSpeech(fallbackTxt, tok, onDone);
+    }, Math.max(7000, Math.min(14000, fallbackTxt.length * 110)));
+
+    function clearAudioHandlers() {
+      clearTimeout(safetyEnd);
+      mp3Player.onended = null;
+      mp3Player.onerror = null;
+    }
+    function finishAudio() {
+      if (finished || tok !== playToken) return;
+      finished = true;
+      clearAudioHandlers();
+      onDone();
+    }
+    function fallbackToDevice(reason) {
+      if (finished || tok !== playToken) return;
+      finished = true;
+      clearAudioHandlers();
+      try { mp3Player.pause(); } catch (e) {}
+      try { mp3Player.removeAttribute('src'); mp3Player.load(); } catch (e) {}
+      setSub(reason || 'Audio server gagal; memakai suara perangkat...');
+      runDeviceSpeech(fallbackTxt, tok, onDone);
+    }
+
+    try {
+      mp3Player.onended = finishAudio;
+      mp3Player.onerror = function() {
+        fallbackToDevice('Audio server tidak dapat diputar; memakai suara perangkat...');
+      };
+      mp3Player.src = dataUrl;
+      mp3Player.load();
+      var p = mp3Player.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(function() {
+          fallbackToDevice('Pemutaran audio diblokir; memakai suara perangkat...');
+        });
+      }
+      setSub('Memutar suara alami...');
+    } catch (e) {
+      fallbackToDevice('Audio server bermasalah; memakai suara perangkat...');
+    }
+  }
+
+  function say(txt, voiceCb, enableAutoMic, onFinishCb) {
+    lastSpoken = txt;
+    lastVoiceHandler = voiceCb || null;
+    var gm = document.getElementById('guideMsg');
+    if (gm) gm.textContent = txt;
+
+    stopMicCompletely();
+    stopVoice();
+
+    var tok = ++playToken;
+    isSpeakingAudio = true;
+    autoMicEnabled = !!enableAutoMic;
+
+    var gf = document.getElementById('guideFace');
+    if (gf) gf.textContent = '🗣️';
+
+    var onDone = function() {
+      if (tok !== playToken) return;
+      isSpeakingAudio = false;
+      if (gf) gf.textContent = '👩‍🏫';
+      if (autoMicEnabled && lastVoiceHandler) {
+        micStartTimer = setTimeout(beginAutoMic, 600);
+      } else {
+        setSub('Siap');
+      }
+      if (typeof onFinishCb === 'function') onFinishCb();
+    };
+
+    if (voiceMode === 'off') {
+      setTimeout(onDone, 700);
+      return;
+    }
+    if (voiceMode === 'device') {
+      runDeviceSpeech(txt, tok, onDone);
+      return;
+    }
+
+    var clipped = txt.length > 195 ? txt.substring(0, 195) : txt;
+    if (mp3Cache[clipped]) {
+      playDataUrlSafely(mp3Cache[clipped], txt, tok, onDone);
+      return;
+    }
+
+    if (typeof google !== 'undefined' && google.script && google.script.run) {
+      var doneFlag = false;
+      var tOut = setTimeout(function() {
+        if (!doneFlag && tok === playToken) {
+          doneFlag = true;
+          runDeviceSpeech(txt, tok, onDone);
+        }
+      }, 9500);
+
+      setSub('Mengambil suara alami...');
+      google.script.run
+        .withSuccessHandler(function(dataUrl) {
+          if (doneFlag || tok !== playToken) return;
+          doneFlag = true;
+          clearTimeout(tOut);
+          if (dataUrl) {
+            mp3Cache[clipped] = dataUrl;
+            playDataUrlSafely(dataUrl, txt, tok, onDone);
+          } else {
+            runDeviceSpeech(txt, tok, onDone);
+          }
+        })
+        .withFailureHandler(function() {
+          if (doneFlag || tok !== playToken) return;
+          doneFlag = true;
+          clearTimeout(tOut);
+          runDeviceSpeech(txt, tok, onDone);
+        })
+        .getAudioMp3(clipped);
+    } else {
+      runDeviceSpeech(txt, tok, onDone);
+    }
+  }
+
+  document.getElementById('btnRepeat').addEventListener('click', function() {
+    say(lastSpoken, lastVoiceHandler, !!lastVoiceHandler, null);
+  });
+
+  if (selVoice) {
+    selVoice.addEventListener('change', function() {
+      voiceMode = selVoice.value;
+      putVal('paud2026_vmode', voiceMode);
+      say('Halo ' + callName() + ', mode suara diperbarui!', null, false, null);
+    });
+  }
+
+  var DATA = {"4":[{"id":"4-1","n":1,"title":"Warna-Warni Ceria","kind":"Kuis & Suara","ico":"🎨","meta":"14 Soal","q":[{"ask":"Manakah benda yang berwarna MERAH?","opts":[{"lbl":"Apel","pic":"🍎","ok":true,"kw":["apel","merah","satu"]},{"lbl":"Pisang","pic":"🍌","ok":false,"kw":["pisang","kuning","dua"]},{"lbl":"Daun","pic":"🍃","ok":false,"kw":["daun","hijau","tiga"]}]},{"ask":"Manakah benda yang berwarna KUNING?","opts":[{"lbl":"Anggur","pic":"🍇","ok":false,"kw":["anggur","ungu","satu"]},{"lbl":"Matahari","pic":"☀️","ok":true,"kw":["matahari","kuning","dua"]},{"lbl":"Air","pic":"💧","ok":false,"kw":["air","biru","tiga"]}]},{"ask":"Manakah benda yang berwarna HIJAU?","opts":[{"lbl":"Stroberi","pic":"🍓","ok":false,"kw":["stroberi","satu"]},{"lbl":"Jeruk","pic":"🍊","ok":false,"kw":["jeruk","dua"]},{"lbl":"Katak","pic":"🐸","ok":true,"kw":["katak","kodok","hijau","tiga"]}]},{"ask":"Manakah benda yang berwarna BIRU?","opts":[{"lbl":"Ikan Paus","pic":"🐳","ok":true,"kw":["paus","ikan","biru","satu"]},{"lbl":"Wortel","pic":"🥕","ok":false,"kw":["wortel","dua"]},{"lbl":"Jagung","pic":"🌽","ok":false,"kw":["jagung","tiga"]}]},{"ask":"Manakah buah yang berwarna UNGU?","opts":[{"lbl":"Semangka","pic":"🍉","ok":false,"kw":["semangka","satu"]},{"lbl":"Anggur","pic":"🍇","ok":true,"kw":["anggur","ungu","dua"]},{"lbl":"Nanas","pic":"🍍","ok":false,"kw":["nanas","tiga"]}]},{"ask":"Manakah buah yang berwarna ORANYE?","opts":[{"lbl":"Brokoli","pic":"🥦","ok":false,"kw":["brokoli","satu"]},{"lbl":"Terong","pic":"🍆","ok":false,"kw":["terong","dua"]},{"lbl":"Jeruk","pic":"🍊","ok":true,"kw":["jeruk","oranye","jingga","tiga"]}]},{"ask":"Manakah benda yang berwarna COKELAT?","opts":[{"lbl":"Cokelat","pic":"🍫","ok":true,"kw":["cokelat","satu"]},{"lbl":"Awan","pic":"☁️","ok":false,"kw":["awan","dua"]},{"lbl":"Bintang","pic":"⭐","ok":false,"kw":["bintang","tiga"]}]},{"ask":"Manakah gambar yang berwarna MERAH MUDA atau PINK?","opts":[{"lbl":"Bunga Pink","pic":"🌸","ok":true,"kw":["bunga","pink","merah muda","satu"]},{"lbl":"Pisang","pic":"🍌","ok":false,"kw":["pisang","dua"]},{"lbl":"Sapi","pic":"🐮","ok":false,"kw":["sapi","tiga"]}]},{"ask":"Manakah yang berwarna HITAM?","opts":[{"lbl":"Kucing Hitam","pic":"🐈‍⬛","ok":true,"kw":["kucing","hitam","satu"]},{"lbl":"Matahari","pic":"☀️","ok":false,"kw":["matahari","dua"]},{"lbl":"Apel","pic":"🍎","ok":false,"kw":["apel","tiga"]}]},{"ask":"Manakah benda yang berwarna PUTIH?","opts":[{"lbl":"Awan Putih","pic":"☁️","ok":true,"kw":["awan","putih","satu"]},{"lbl":"Anggur","pic":"🍇","ok":false,"kw":["anggur","dua"]},{"lbl":"Stroberi","pic":"🍓","ok":false,"kw":["stroberi","tiga"]}]},{"ask":"Manakah benda yang berwarna BIRU?","opts":[{"lbl":"Langit","pic":"🌤️","ok":true,"kw":["langit","biru"]},{"lbl":"Apel","pic":"🍎","ok":false,"kw":["apel","merah"]},{"lbl":"Pisang","pic":"🍌","ok":false,"kw":["pisang","kuning"]}]},{"ask":"Manakah benda yang berwarna ORANYE?","opts":[{"lbl":"Jeruk","pic":"🍊","ok":true,"kw":["jeruk","oranye"]},{"lbl":"Daun","pic":"🍃","ok":false,"kw":["daun","hijau"]},{"lbl":"Awan","pic":"☁️","ok":false,"kw":["awan","putih"]}]},{"ask":"Warna rumput biasanya apa?","opts":[{"lbl":"Hijau","pic":"🌿","ok":true,"kw":["hijau"]},{"lbl":"Ungu","pic":"🍇","ok":false,"kw":["ungu"]},{"lbl":"Merah","pic":"🍓","ok":false,"kw":["merah"]}]},{"ask":"Manakah benda yang berwarna HITAM?","opts":[{"lbl":"Ban","pic":"🛞","ok":true,"kw":["ban","hitam"]},{"lbl":"Susu","pic":"🥛","ok":false,"kw":["susu","putih"]},{"lbl":"Lemon","pic":"🍋","ok":false,"kw":["lemon","kuning"]}]}]},{"id":"4-2","n":2,"title":"Bentuk Geometri","kind":"Puzzle","ico":"🔺","meta":"6 Ronde","puzzle":[{"inst":"Ronde 1: Pasangkan Lingkaran Merah, Persegi Biru, dan Segitiga!","items":[{"id":"red","name":"Lingkaran","pic":"🔴","slot":"🔴"},{"id":"blue","name":"Persegi","pic":"🟦","slot":"🟦"},{"id":"tri","name":"Segitiga","pic":"🔺","slot":"🔺"}]},{"inst":"Ronde 2: Pasangkan Bintang, Hati, dan Berlian!","items":[{"id":"st","name":"Bintang","pic":"⭐","slot":"⭐"},{"id":"ht","name":"Hati","pic":"❤️","slot":"❤️"},{"id":"dm","name":"Berlian","pic":"💎","slot":"💎"}]},{"inst":"Ronde 3: Pasangkan Bulan, Matahari, dan Pelangi!","items":[{"id":"mn","name":"Bulan","pic":"🌙","slot":"🌙"},{"id":"sn","name":"Matahari","pic":"☀️","slot":"☀️"},{"id":"rb","name":"Pelangi","pic":"🌈","slot":"🌈"}]},{"inst":"Ronde 4: Pasangkan Kotak Hijau, Hati Ungu, dan Lingkaran Kuning!","items":[{"id":"gr","name":"Hijau","pic":"🟩","slot":"🟩"},{"id":"pr","name":"Ungu","pic":"💜","slot":"💜"},{"id":"yl","name":"Kuning","pic":"🟡","slot":"🟡"}]},{"inst":"Ronde 5: Pasangkan Persegi Oranye, Bola Biru, dan Bunga!","items":[{"id":"or","name":"Oranye","pic":"🟧","slot":"🟧"},{"id":"bl","name":"Bola","pic":"🔵","slot":"🔵"},{"id":"fl","name":"Bunga","pic":"🌸","slot":"🌸"}]},{"inst":"Ronde 6: Pasangkan Lingkaran Putih, Hati Kuning, dan Berlian Biru!","items":[{"id":"wh","name":"Putih","pic":"⚪","slot":"⚪"},{"id":"yh","name":"Hati Kuning","pic":"💛","slot":"💛"},{"id":"bd","name":"Berlian Biru","pic":"💠","slot":"💠"}]}]},{"id":"4-3","n":3,"title":"Berhitung 1-5","kind":"Sentuh Hitung","ico":"🔢","meta":"6 Ronde","count":[{"target":1,"emoji":"🎈","name":"Balon","inst":"Sentuh 1 balon merah!"},{"target":2,"emoji":"🍓","name":"Stroberi","inst":"Sentuh 2 buah stroberi!"},{"target":3,"emoji":"🍎","name":"Apel","inst":"Sentuh 3 buah apel!"},{"target":4,"emoji":"🐟","name":"Ikan","inst":"Sentuh 4 ekor ikan!"},{"target":5,"emoji":"⭐","name":"Bintang","inst":"Sentuh 5 bintang!"},{"target":3,"emoji":"🍌","name":"Pisang","inst":"Sentuh lagi 3 buah pisang!"}]},{"id":"4-4","n":4,"title":"Huruf Vokal A-I-U-E-O","kind":"Kuis & Suara","ico":"🔤","meta":"14 Soal","q":[{"ask":"Kata Apel diawali huruf vokal apa?","opts":[{"lbl":"Huruf A","pic":"🅰️","ok":true,"kw":["huruf a","aa","satu"]},{"lbl":"Bukan Huruf A","pic":"❓","ok":false,"kw":["bukan","salah","dua"]}]},{"ask":"Kata Ikan diawali huruf vokal apa?","opts":[{"lbl":"Huruf I","pic":"ℹ️","ok":true,"kw":["huruf i","ii","satu"]},{"lbl":"Bukan Huruf I","pic":"❓","ok":false,"kw":["bukan","salah","dua"]}]},{"ask":"Kata Ular diawali huruf vokal apa?","opts":[{"lbl":"Huruf U","pic":"🇺","ok":true,"kw":["huruf u","uu","satu"]},{"lbl":"Bukan Huruf U","pic":"❓","ok":false,"kw":["bukan","salah","dua"]}]},{"ask":"Kata Elang diawali huruf vokal apa?","opts":[{"lbl":"Huruf E","pic":"🇪","ok":true,"kw":["huruf e","ee","satu"]},{"lbl":"Bukan Huruf E","pic":"❓","ok":false,"kw":["bukan","salah","dua"]}]},{"ask":"Kata Obat diawali huruf vokal apa?","opts":[{"lbl":"Huruf O","pic":"🅾️","ok":true,"kw":["huruf o","oo","satu"]},{"lbl":"Bukan Huruf O","pic":"❓","ok":false,"kw":["bukan","salah","dua"]}]},{"ask":"Kata Ayam diawali huruf vokal apa?","opts":[{"lbl":"Huruf A","pic":"🅰️","ok":true,"kw":["huruf a","aa","satu"]},{"lbl":"Bukan Huruf A","pic":"❓","ok":false,"kw":["bukan","salah","dua"]}]},{"ask":"Kata Itik diawali huruf vokal apa?","opts":[{"lbl":"Huruf I","pic":"ℹ️","ok":true,"kw":["huruf i","ii","satu"]},{"lbl":"Bukan Huruf I","pic":"❓","ok":false,"kw":["bukan","salah","dua"]}]},{"ask":"Kata Udang diawali huruf vokal apa?","opts":[{"lbl":"Huruf U","pic":"🇺","ok":true,"kw":["huruf u","uu","satu"]},{"lbl":"Bukan Huruf U","pic":"❓","ok":false,"kw":["bukan","salah","dua"]}]},{"ask":"Kata Enam diawali huruf vokal apa?","opts":[{"lbl":"Huruf E","pic":"🇪","ok":true,"kw":["huruf e","ee","satu"]},{"lbl":"Bukan Huruf E","pic":"❓","ok":false,"kw":["bukan","salah","dua"]}]},{"ask":"Kata Orang diawali huruf vokal apa?","opts":[{"lbl":"Huruf O","pic":"🅾️","ok":true,"kw":["huruf o","oo","satu"]},{"lbl":"Bukan Huruf O","pic":"❓","ok":false,"kw":["bukan","salah","dua"]}]},{"ask":"Huruf awal kata APEL adalah?","opts":[{"lbl":"A","pic":"🅰️","ok":true,"kw":["a","huruf a"]},{"lbl":"I","pic":"ℹ️","ok":false,"kw":["i","huruf i"]},{"lbl":"U","pic":"🇺","ok":false,"kw":["u","huruf u"]}]},{"ask":"Huruf awal kata IKAN adalah?","opts":[{"lbl":"I","pic":"🐟","ok":true,"kw":["i","huruf i"]},{"lbl":"O","pic":"⭕","ok":false,"kw":["o","huruf o"]},{"lbl":"E","pic":"📧","ok":false,"kw":["e","huruf e"]}]},{"ask":"Huruf awal kata ULAR adalah?","opts":[{"lbl":"U","pic":"🐍","ok":true,"kw":["u","huruf u"]},{"lbl":"A","pic":"🅰️","ok":false,"kw":["a","huruf a"]},{"lbl":"O","pic":"⭕","ok":false,"kw":["o","huruf o"]}]},{"ask":"Huruf awal kata OBOR adalah?","opts":[{"lbl":"O","pic":"🔦","ok":true,"kw":["o","huruf o"]},{"lbl":"E","pic":"📧","ok":false,"kw":["e","huruf e"]},{"lbl":"I","pic":"ℹ️","ok":false,"kw":["i","huruf i"]}]}]},{"id":"4-5","n":5,"title":"Dunia Hewan","kind":"Memory Kartu","ico":"🦁","meta":"4 Ronde","mem":[{"inst":"Temukan pasangan hewan peliharaan!","pairs":[{"id":"cat","emoji":"🐱","name":"Kucing"},{"id":"dog","emoji":"🐶","name":"Anjing"},{"id":"rab","emoji":"🐰","name":"Kelinci"}]},{"inst":"Temukan pasangan hewan ternak!","pairs":[{"id":"cow","emoji":"🐮","name":"Sapi"},{"id":"chk","emoji":"🐔","name":"Ayam"},{"id":"dck","emoji":"🦆","name":"Bebek"}]},{"inst":"Temukan pasangan hewan hutan!","pairs":[{"id":"lio","emoji":"🦁","name":"Singa"},{"id":"ele","emoji":"🐘","name":"Gajah"},{"id":"mon","emoji":"🐵","name":"Monyet"}]},{"inst":"Temukan pasangan hewan air!","pairs":[{"id":"fsh","emoji":"🐟","name":"Ikan"},{"id":"frg","emoji":"🐸","name":"Katak"},{"id":"turt","emoji":"🐢","name":"Kura-kura"}]}]},{"id":"4-6","n":6,"title":"Buah & Sayur","kind":"Kelompokkan","ico":"🥕","meta":"4 Ronde","sort":[{"inst":"Pilah Buah dan Sayur!","c1":{"id":"buah","lbl":"Buah 🍎"},"c2":{"id":"sayur","lbl":"Sayur 🥦"},"items":[{"emoji":"🍌","name":"Pisang","cat":"buah"},{"emoji":"🥕","name":"Wortel","cat":"sayur"},{"emoji":"🍉","name":"Semangka","cat":"buah"},{"emoji":"🥦","name":"Brokoli","cat":"sayur"}]},{"inst":"Pilah lagi Buah dan Sayur!","c1":{"id":"buah","lbl":"Buah 🍎"},"c2":{"id":"sayur","lbl":"Sayur 🥦"},"items":[{"emoji":"🍇","name":"Anggur","cat":"buah"},{"emoji":"🌽","name":"Jagung","cat":"sayur"},{"emoji":"🍊","name":"Jeruk","cat":"buah"},{"emoji":"🍆","name":"Terong","cat":"sayur"}]},{"inst":"Pilah Stroberi, Nanas, Sawi, dan Kentang!","c1":{"id":"buah","lbl":"Buah 🍎"},"c2":{"id":"sayur","lbl":"Sayur 🥦"},"items":[{"emoji":"🍓","name":"Stroberi","cat":"buah"},{"emoji":"🥬","name":"Sawi","cat":"sayur"},{"emoji":"🍍","name":"Nanas","cat":"buah"},{"emoji":"🥔","name":"Kentang","cat":"sayur"}]},{"inst":"Pilah Apel, Ceri, Tomat, dan Timun!","c1":{"id":"buah","lbl":"Buah 🍎"},"c2":{"id":"sayur","lbl":"Sayur 🥦"},"items":[{"emoji":"🍎","name":"Apel","cat":"buah"},{"emoji":"🥒","name":"Timun","cat":"sayur"},{"emoji":"🍒","name":"Ceri","cat":"buah"},{"emoji":"🍅","name":"Tomat","cat":"sayur"}]}]},{"id":"4-7","n":7,"title":"Anggota Tubuhku","kind":"Kuis & Suara","ico":"👀","meta":"12 Soal","q":[{"ask":"Untuk MELIHAT pemandangan kita pakai apa?","opts":[{"lbl":"Mata","pic":"👀","ok":true,"kw":["mata","satu"]},{"lbl":"Telinga","pic":"👂","ok":false,"kw":["telinga","dua"]}]},{"ask":"Untuk MENDENGAR suara musik kita pakai apa?","opts":[{"lbl":"Mulut","pic":"👄","ok":false,"kw":["mulut","satu"]},{"lbl":"Telinga","pic":"👂","ok":true,"kw":["telinga","dua"]}]},{"ask":"Untuk MENCIUM bau harum bunga kita pakai apa?","opts":[{"lbl":"Hidung","pic":"👃","ok":true,"kw":["hidung","satu"]},{"lbl":"Kaki","pic":"🦶","ok":false,"kw":["kaki","dua"]}]},{"ask":"Untuk BERJALAN dan berlari kita pakai apa?","opts":[{"lbl":"Kaki","pic":"🦶","ok":true,"kw":["kaki","satu"]},{"lbl":"Mata","pic":"👀","ok":false,"kw":["mata","dua"]}]},{"ask":"Untuk MEMEGANG pensil kita pakai apa?","opts":[{"lbl":"Tangan","pic":"✋","ok":true,"kw":["tangan","satu"]},{"lbl":"Telinga","pic":"👂","ok":false,"kw":["telinga","dua"]}]},{"ask":"Untuk BERBICARA dan makan kita pakai apa?","opts":[{"lbl":"Hidung","pic":"👃","ok":false,"kw":["hidung","satu"]},{"lbl":"Mulut","pic":"👄","ok":true,"kw":["mulut","dua"]}]},{"ask":"Di atas kepala kita tumbuh apa?","opts":[{"lbl":"Rambut","pic":"💇","ok":true,"kw":["rambut","satu"]},{"lbl":"Sepatu","pic":"👟","ok":false,"kw":["sepatu","dua"]}]},{"ask":"Untuk mengecap rasa manis kita pakai apa?","opts":[{"lbl":"Lidah","pic":"👅","ok":true,"kw":["lidah","satu"]},{"lbl":"Kuku","pic":"💅","ok":false,"kw":["kuku","dua"]}]},{"ask":"Kita melihat menggunakan apa?","opts":[{"lbl":"Mata","pic":"👀","ok":true,"kw":["mata"]},{"lbl":"Telinga","pic":"👂","ok":false,"kw":["telinga"]},{"lbl":"Hidung","pic":"👃","ok":false,"kw":["hidung"]}]},{"ask":"Kita mendengar suara menggunakan apa?","opts":[{"lbl":"Telinga","pic":"👂","ok":true,"kw":["telinga"]},{"lbl":"Kaki","pic":"🦶","ok":false,"kw":["kaki"]},{"lbl":"Tangan","pic":"✋","ok":false,"kw":["tangan"]}]},{"ask":"Kita mencium aroma menggunakan apa?","opts":[{"lbl":"Hidung","pic":"👃","ok":true,"kw":["hidung"]},{"lbl":"Mata","pic":"👀","ok":false,"kw":["mata"]},{"lbl":"Mulut","pic":"👄","ok":false,"kw":["mulut"]}]},{"ask":"Kita berjalan menggunakan apa?","opts":[{"lbl":"Kaki","pic":"🦶","ok":true,"kw":["kaki"]},{"lbl":"Rambut","pic":"💇","ok":false,"kw":["rambut"]},{"lbl":"Telinga","pic":"👂","ok":false,"kw":["telinga"]}]}]},{"id":"4-8","n":8,"title":"Besar & Kecil","kind":"Kuis & Suara","ico":"🐘","meta":"12 Soal","q":[{"ask":"Mana hewan yang LEBIH BESAR?","opts":[{"lbl":"Gajah","pic":"🐘","ok":true,"kw":["gajah","besar","satu"]},{"lbl":"Semut","pic":"🐜","ok":false,"kw":["semut","kecil","dua"]}]},{"ask":"Mana kendaraan yang LEBIH KECIL?","opts":[{"lbl":"Bis","pic":"🚌","ok":false,"kw":["bis","satu"]},{"lbl":"Sepeda","pic":"🚲","ok":true,"kw":["sepeda","kecil","dua"]}]},{"ask":"Mana buah yang LEBIH BESAR?","opts":[{"lbl":"Semangka","pic":"🍉","ok":true,"kw":["semangka","besar","satu"]},{"lbl":"Stroberi","pic":"🍓","ok":false,"kw":["stroberi","kecil","dua"]}]},{"ask":"Mana hewan laut yang LEBIH BESAR?","opts":[{"lbl":"Udang","pic":"🦐","ok":false,"kw":["udang","satu"]},{"lbl":"Ikan Paus","pic":"🐳","ok":true,"kw":["paus","ikan","dua"]}]},{"ask":"Mana yang LEBIH TINGGI?","opts":[{"lbl":"Pohon Kelapa","pic":"🌴","ok":true,"kw":["pohon","kelapa","tinggi","satu"]},{"lbl":"Jamur","pic":"🍄","ok":false,"kw":["jamur","dua"]}]},{"ask":"Mana yang LEBIH KECIL?","opts":[{"lbl":"Rumah","pic":"🏠","ok":false,"kw":["rumah","satu"]},{"lbl":"Kunci","pic":"🔑","ok":true,"kw":["kunci","kecil","dua"]}]},{"ask":"Mana hewan yang LEBIH KECIL?","opts":[{"lbl":"Sapi","pic":"🐮","ok":false,"kw":["sapi","satu"]},{"lbl":"Lebah","pic":"🐝","ok":true,"kw":["lebah","kecil","dua"]}]},{"ask":"Mana benda yang LEBIH BESAR?","opts":[{"lbl":"Kapal Laut","pic":"🚢","ok":true,"kw":["kapal","besar","satu"]},{"lbl":"Sendok","pic":"🥄","ok":false,"kw":["sendok","dua"]}]},{"ask":"Gajah lebih ... daripada semut.","opts":[{"lbl":"Besar","pic":"🐘","ok":true,"kw":["besar"]},{"lbl":"Kecil","pic":"🐜","ok":false,"kw":["kecil"]}]},{"ask":"Semut lebih ... daripada gajah.","opts":[{"lbl":"Kecil","pic":"🐜","ok":true,"kw":["kecil"]},{"lbl":"Besar","pic":"🐘","ok":false,"kw":["besar"]}]},{"ask":"Mana yang lebih besar?","opts":[{"lbl":"Bus","pic":"🚌","ok":true,"kw":["bus"]},{"lbl":"Sepeda","pic":"🚲","ok":false,"kw":["sepeda"]}]},{"ask":"Mana yang lebih kecil?","opts":[{"lbl":"Kancing","pic":"🔘","ok":true,"kw":["kancing"]},{"lbl":"Meja","pic":"🪑","ok":false,"kw":["meja"]}]}]},{"id":"4-9","n":9,"title":"Mencari Bayangan","kind":"Puzzle","ico":"👤","meta":"4 Ronde","puzzle":[{"inst":"Pasangkan gambar hewan!","items":[{"id":"dk","name":"Bebek","pic":"🦆","slot":"🦆"},{"id":"rb","name":"Kelinci","pic":"🐇","slot":"🐇"},{"id":"tt","name":"Kura-kura","pic":"🐢","slot":"🐢"}]},{"inst":"Pasangkan gambar buah!","items":[{"id":"ap","name":"Apel","pic":"🍎","slot":"🍎"},{"id":"bn","name":"Pisang","pic":"🍌","slot":"🍌"},{"id":"pn","name":"Nanas","pic":"🍍","slot":"🍍"}]},{"inst":"Pasangkan gambar kendaraan!","items":[{"id":"cr","name":"Mobil","pic":"🚗","slot":"🚗"},{"id":"pl","name":"Pesawat","pic":"✈️","slot":"✈️"},{"id":"sh","name":"Kapal","pic":"🚢","slot":"🚢"}]},{"inst":"Pasangkan gambar alam!","items":[{"id":"su","name":"Matahari","pic":"☀️","slot":"☀️"},{"id":"mo","name":"Bulan","pic":"🌙","slot":"🌙"},{"id":"tr","name":"Pohon","pic":"🌳","slot":"🌳"}]}]},{"id":"4-10","n":10,"title":"Kebiasaan Baik","kind":"Kuis & Suara","ico":"🪥","meta":"12 Soal","q":[{"ask":"Sebelum makan kita harus apa?","opts":[{"lbl":"Cuci Tangan","pic":"🧼","ok":true,"kw":["cuci","tangan","satu"]},{"lbl":"Tidur","pic":"😴","ok":false,"kw":["tidur","dua"]}]},{"ask":"Supaya gigi bersih kita harus apa?","opts":[{"lbl":"Permen","pic":"🍭","ok":false,"kw":["permen","satu"]},{"lbl":"Gosok Gigi","pic":"🪥","ok":true,"kw":["gosok","gigi","dua"]}]},{"ask":"Buang sampah di mana?","opts":[{"lbl":"Tempat Sampah","pic":"🗑️","ok":true,"kw":["tempat","sampah","satu"]},{"lbl":"Lantai","pic":"🏠","ok":false,"kw":["lantai","dua"]}]},{"ask":"Habis bermain kita harus apa?","opts":[{"lbl":"Merapikan Mainan","pic":"🧸","ok":true,"kw":["rapi","merapikan","satu"]},{"lbl":"Pergi","pic":"🏃","ok":false,"kw":["pergi","dua"]}]},{"ask":"Sebelum berangkat sekolah kita pamit ke siapa?","opts":[{"lbl":"Ayah dan Ibu","pic":"👨‍👩‍👧","ok":true,"kw":["ayah","ibu","satu"]},{"lbl":"Kucing","pic":"🐱","ok":false,"kw":["kucing","dua"]}]},{"ask":"Saat badan kotor setelah bermain kita harus apa?","opts":[{"lbl":"Langsung Tidur","pic":"🛏️","ok":false,"kw":["tidur","satu"]},{"lbl":"Mandi Bersih","pic":"🚿","ok":true,"kw":["mandi","dua"]}]},{"ask":"Saat menerima bantuan kita ucapkan apa?","opts":[{"lbl":"Terima Kasih","pic":"🙏","ok":true,"kw":["terima kasih","makasih","satu"]},{"lbl":"Marah","pic":"😠","ok":false,"kw":["marah","dua"]}]},{"ask":"Sebelum tidur malam kita harus apa?","opts":[{"lbl":"Berdoa","pic":"🤲","ok":true,"kw":["berdoa","doa","satu"]},{"lbl":"Main Bola","pic":"⚽","ok":false,"kw":["bola","dua"]}]},{"ask":"Sebelum makan, sebaiknya kita ...","opts":[{"lbl":"Cuci tangan","pic":"🧼","ok":true,"kw":["cuci tangan"]},{"lbl":"Bermain tanah","pic":"🪴","ok":false,"kw":["bermain tanah"]},{"lbl":"Membuang makanan","pic":"🍽️","ok":false,"kw":["membuang makanan"]}]},{"ask":"Saat teman berbicara, kita sebaiknya ...","opts":[{"lbl":"Mendengarkan","pic":"👂","ok":true,"kw":["mendengarkan"]},{"lbl":"Berteriak","pic":"📢","ok":false,"kw":["berteriak"]},{"lbl":"Mendorong","pic":"🫷","ok":false,"kw":["mendorong"]}]},{"ask":"Sampah sebaiknya dibuang ke ...","opts":[{"lbl":"Tempat sampah","pic":"🗑️","ok":true,"kw":["tempat sampah"]},{"lbl":"Sungai","pic":"🌊","ok":false,"kw":["sungai"]},{"lbl":"Lantai","pic":"🧹","ok":false,"kw":["lantai"]}]},{"ask":"Jika dibantu teman, kita mengucapkan ...","opts":[{"lbl":"Terima kasih","pic":"😊","ok":true,"kw":["terima kasih"]},{"lbl":"Pergi sana","pic":"🙅","ok":false,"kw":["pergi sana"]},{"lbl":"Diam","pic":"🤐","ok":false,"kw":["diam"]}]}]}],"5":[{"id":"5-1","n":1,"title":"Angka 6-10","kind":"Sentuh Hitung","ico":"🔟","meta":"5 Ronde","count":[{"target":6,"emoji":"🍓","name":"Stroberi","inst":"Sentuh 6 stroberi!"},{"target":7,"emoji":"🚗","name":"Mobil","inst":"Sentuh 7 mobil!"},{"target":8,"emoji":"🦋","name":"Kupu-kupu","inst":"Sentuh 8 kupu-kupu!"},{"target":9,"emoji":"🌟","name":"Bintang","inst":"Sentuh 9 bintang!"},{"target":10,"emoji":"🎈","name":"Balon","inst":"Sentuh 10 balon!"}]},{"id":"5-2","n":2,"title":"Huruf Konsonan","kind":"Kuis & Suara","ico":"🔠","meta":"12 Soal","q":[{"ask":"Kucing diawali huruf apa?","opts":[{"lbl":"Huruf B","pic":"🅱️","ok":false,"kw":["huruf b","satu"]},{"lbl":"Huruf K","pic":"🇰","ok":true,"kw":["huruf k","dua"]}]},{"ask":"Bola diawali huruf apa?","opts":[{"lbl":"Huruf B","pic":"🅱️","ok":true,"kw":["huruf b","satu"]},{"lbl":"Huruf D","pic":"🇩","ok":false,"kw":["huruf d","dua"]}]},{"ask":"Gajah diawali huruf apa?","opts":[{"lbl":"Huruf C","pic":"🇨","ok":false,"kw":["huruf c","satu"]},{"lbl":"Huruf G","pic":"🇬","ok":true,"kw":["huruf g","dua"]}]},{"ask":"Matahari diawali huruf apa?","opts":[{"lbl":"Huruf M","pic":"🇲","ok":true,"kw":["huruf m","satu"]},{"lbl":"Huruf N","pic":"🇳","ok":false,"kw":["huruf n","dua"]}]},{"ask":"Sapi diawali huruf apa?","opts":[{"lbl":"Huruf R","pic":"🇷","ok":false,"kw":["huruf r","satu"]},{"lbl":"Huruf S","pic":"🇸","ok":true,"kw":["huruf s","dua"]}]},{"ask":"Topi diawali huruf apa?","opts":[{"lbl":"Huruf L","pic":"🇱","ok":false,"kw":["huruf l","satu"]},{"lbl":"Huruf T","pic":"🇹","ok":true,"kw":["huruf t","dua"]}]},{"ask":"Rumah diawali huruf apa?","opts":[{"lbl":"Huruf R","pic":"🇷","ok":true,"kw":["huruf r","satu"]},{"lbl":"Huruf P","pic":"🅿️","ok":false,"kw":["huruf p","dua"]}]},{"ask":"Nanas diawali huruf apa?","opts":[{"lbl":"Huruf J","pic":"🇯","ok":false,"kw":["huruf j","satu"]},{"lbl":"Huruf N","pic":"🇳","ok":true,"kw":["huruf n","dua"]}]},{"ask":"Kata BOLA diawali huruf ...","opts":[{"lbl":"B","pic":"🇧","ok":true,"kw":["b","huruf b"]},{"lbl":"M","pic":"Ⓜ️","ok":false,"kw":["m","huruf m"]}]},{"ask":"Kata SAPI diawali huruf ...","opts":[{"lbl":"S","pic":"🇸","ok":true,"kw":["s","huruf s"]},{"lbl":"P","pic":"🅿️","ok":false,"kw":["p","huruf p"]}]},{"ask":"Kata MEJA diawali huruf ...","opts":[{"lbl":"M","pic":"Ⓜ️","ok":true,"kw":["m","huruf m"]},{"lbl":"R","pic":"🇷","ok":false,"kw":["r","huruf r"]}]},{"ask":"Kata TOPI diawali huruf ...","opts":[{"lbl":"T","pic":"🌴","ok":true,"kw":["t","huruf t"]},{"lbl":"K","pic":"🇰","ok":false,"kw":["k","huruf k"]}]}]},{"id":"5-3","n":3,"title":"Melanjutkan Pola","kind":"Logika Pola","ico":"🧩","meta":"6 Ronde","pattern":[{"inst":"Apel, Pisang, Apel, Pisang... Selanjutnya apa?","seq":["🍎","🍌","🍎","🍌","?"],"opts":[{"lbl":"Apel","pic":"🍎","ok":true,"kw":["apel","satu"]},{"lbl":"Pisang","pic":"🍌","ok":false,"kw":["pisang","dua"]}]},{"inst":"Bintang, Bulan, Bintang, Bulan... Selanjutnya apa?","seq":["⭐","🌙","⭐","🌙","?"],"opts":[{"lbl":"Bintang","pic":"⭐","ok":true,"kw":["bintang","satu"]},{"lbl":"Bulan","pic":"🌙","ok":false,"kw":["bulan","dua"]}]},{"inst":"Merah, Biru, Merah, Biru... Selanjutnya apa?","seq":["🔴","🔵","🔴","🔵","?"],"opts":[{"lbl":"Merah","pic":"🔴","ok":true,"kw":["merah","satu"]},{"lbl":"Biru","pic":"🔵","ok":false,"kw":["biru","dua"]}]},{"inst":"Kucing, Kucing, Anjing, Kucing, Kucing... Selanjutnya apa?","seq":["🐱","🐱","🐶","🐱","🐱","?"],"opts":[{"lbl":"Kucing","pic":"🐱","ok":false,"kw":["kucing","satu"]},{"lbl":"Anjing","pic":"🐶","ok":true,"kw":["anjing","dua"]}]},{"inst":"Mobil, Sepeda, Pesawat, Mobil, Sepeda... Selanjutnya apa?","seq":["🚗","🚲","✈️","🚗","🚲","?"],"opts":[{"lbl":"Mobil","pic":"🚗","ok":false,"kw":["mobil","satu"]},{"lbl":"Pesawat","pic":"✈️","ok":true,"kw":["pesawat","dua"]}]},{"inst":"Hati, Hati, Bintang, Hati, Hati... Selanjutnya apa?","seq":["❤️","❤️","⭐","❤️","❤️","?"],"opts":[{"lbl":"Bintang","pic":"⭐","ok":true,"kw":["bintang","satu"]},{"lbl":"Hati","pic":"❤️","ok":false,"kw":["hati","dua"]}]}]},{"id":"5-4","n":4,"title":"Transportasi","kind":"Kelompokkan","ico":"✈️","meta":"4 Ronde","sort":[{"inst":"Pilah Darat dan Udara!","c1":{"id":"darat","lbl":"Darat 🚗"},"c2":{"id":"udara","lbl":"Udara ✈️"},"items":[{"emoji":"🚌","name":"Bis","cat":"darat"},{"emoji":"✈️","name":"Pesawat","cat":"udara"},{"emoji":"🏍️","name":"Motor","cat":"darat"},{"emoji":"🚁","name":"Helikopter","cat":"udara"}]},{"inst":"Pilah Darat dan Laut!","c1":{"id":"darat","lbl":"Darat 🚗"},"c2":{"id":"laut","lbl":"Laut 🚢"},"items":[{"emoji":"🚢","name":"Kapal","cat":"laut"},{"emoji":"🚂","name":"Kereta","cat":"darat"},{"emoji":"⛵","name":"Perahu","cat":"laut"},{"emoji":"🚲","name":"Sepeda","cat":"darat"}]},{"inst":"Pilah Laut dan Udara!","c1":{"id":"laut","lbl":"Laut 🚢"},"c2":{"id":"udara","lbl":"Udara ✈️"},"items":[{"emoji":"🚀","name":"Roket","cat":"udara"},{"emoji":"🚤","name":"Perahu Cepat","cat":"laut"},{"emoji":"🎈","name":"Balon Udara","cat":"udara"},{"emoji":"🛳️","name":"Kapal Pesiar","cat":"laut"}]},{"inst":"Pilah Kendaraan Darat dan Udara!","c1":{"id":"darat","lbl":"Darat 🚗"},"c2":{"id":"udara","lbl":"Udara ✈️"},"items":[{"emoji":"🚕","name":"Taksi","cat":"darat"},{"emoji":"🛸","name":"Pesawat Ruang","cat":"udara"},{"emoji":"🚚","name":"Truk","cat":"darat"},{"emoji":"✈️","name":"Pesawat Terbang","cat":"udara"}]}]},{"id":"5-5","n":5,"title":"Profesi","kind":"Kuis & Suara","ico":"👩‍⚕️","meta":"10 Soal","q":[{"ask":"Siapa yang mengobati orang sakit?","opts":[{"lbl":"Dokter","pic":"👩‍⚕️","ok":true,"kw":["dokter","satu"]},{"lbl":"Koki","pic":"👨‍🍳","ok":false,"kw":["koki","dua"]}]},{"ask":"Siapa yang memadamkan api?","opts":[{"lbl":"Guru","pic":"👩‍🏫","ok":false,"kw":["guru","satu"]},{"lbl":"Pemadam","pic":"👨‍🚒","ok":true,"kw":["pemadam","dua"]}]},{"ask":"Siapa yang menerbangkan pesawat?","opts":[{"lbl":"Pilot","pic":"👨‍✈️","ok":true,"kw":["pilot","satu"]},{"lbl":"Petani","pic":"👨‍🌾","ok":false,"kw":["petani","dua"]}]},{"ask":"Siapa yang menanam padi di sawah?","opts":[{"lbl":"Polisi","pic":"👮","ok":false,"kw":["polisi","satu"]},{"lbl":"Petani","pic":"👨‍🌾","ok":true,"kw":["petani","dua"]}]},{"ask":"Siapa yang memasak makanan lezat?","opts":[{"lbl":"Koki","pic":"👨‍🍳","ok":true,"kw":["koki","satu"]},{"lbl":"Pilot","pic":"👨‍✈️","ok":false,"kw":["pilot","dua"]}]},{"ask":"Siapa yang mengajar di sekolah?","opts":[{"lbl":"Guru","pic":"👩‍🏫","ok":true,"kw":["guru","satu"]},{"lbl":"Polisi","pic":"👮","ok":false,"kw":["polisi","dua"]}]},{"ask":"Siapa yang mengajar murid di sekolah?","opts":[{"lbl":"Guru","pic":"👩‍🏫","ok":true,"kw":["guru"]},{"lbl":"Dokter","pic":"🧑‍⚕️","ok":false,"kw":["dokter"]},{"lbl":"Petani","pic":"🧑‍🌾","ok":false,"kw":["petani"]}]},{"ask":"Siapa yang merawat orang sakit?","opts":[{"lbl":"Dokter","pic":"🧑‍⚕️","ok":true,"kw":["dokter"]},{"lbl":"Pilot","pic":"🧑‍✈️","ok":false,"kw":["pilot"]},{"lbl":"Koki","pic":"🧑‍🍳","ok":false,"kw":["koki"]}]},{"ask":"Siapa yang memadamkan kebakaran?","opts":[{"lbl":"Pemadam kebakaran","pic":"🧑‍🚒","ok":true,"kw":["pemadam","kebakaran"]},{"lbl":"Guru","pic":"👩‍🏫","ok":false,"kw":["guru"]},{"lbl":"Nelayan","pic":"🎣","ok":false,"kw":["nelayan"]}]},{"ask":"Siapa yang menanam padi di sawah?","opts":[{"lbl":"Petani","pic":"🧑‍🌾","ok":true,"kw":["petani"]},{"lbl":"Polisi","pic":"👮","ok":false,"kw":["polisi"]},{"lbl":"Pilot","pic":"🧑‍✈️","ok":false,"kw":["pilot"]}]}]},{"id":"5-6","n":6,"title":"Cuaca & Alam","kind":"Puzzle","ico":"🌦️","meta":"4 Ronde","puzzle":[{"inst":"Pasangkan Matahari, Hujan, dan Pelangi!","items":[{"id":"sn","name":"Matahari","pic":"☀️","slot":"☀️"},{"id":"rn","name":"Hujan","pic":"🌧️","slot":"🌧️"},{"id":"pb","name":"Pelangi","pic":"🌈","slot":"🌈"}]},{"inst":"Pasangkan Bulan, Bintang, dan Bumi!","items":[{"id":"bl","name":"Bulan","pic":"🌙","slot":"🌙"},{"id":"bt","name":"Bintang","pic":"⭐","slot":"⭐"},{"id":"bm","name":"Bumi","pic":"🌍","slot":"🌍"}]},{"inst":"Pasangkan Petir, Salju, dan Berawan!","items":[{"id":"pt","name":"Petir","pic":"⚡","slot":"⚡"},{"id":"sj","name":"Salju","pic":"❄️","slot":"❄️"},{"id":"bw","name":"Berawan","pic":"⛅","slot":"⛅"}]},{"inst":"Pasangkan Api, Air, dan Pohon!","items":[{"id":"fr","name":"Api","pic":"🔥","slot":"🔥"},{"id":"dr","name":"Air","pic":"💧","slot":"💧"},{"id":"tr","name":"Pohon","pic":"🌲","slot":"🌲"}]}]},{"id":"5-7","n":7,"title":"Kelompok Benda","kind":"Kelompokkan","ico":"🧸","meta":"4 Ronde","sort":[{"inst":"Pilah Makanan dan Mainan!","c1":{"id":"mkn","lbl":"Makanan 🍔"},"c2":{"id":"mnn","lbl":"Mainan ⚽"},"items":[{"emoji":"🍔","name":"Burger","cat":"mkn"},{"emoji":"⚽","name":"Bola","cat":"mnn"},{"emoji":"🍩","name":"Donat","cat":"mkn"},{"emoji":"🧸","name":"Boneka","cat":"mnn"}]},{"inst":"Pilah Pakaian dan Alat Tulis!","c1":{"id":"pk","lbl":"Pakaian 👕"},"c2":{"id":"tl","lbl":"Alat Tulis ✏️"},"items":[{"emoji":"✏️","name":"Pensil","cat":"tl"},{"emoji":"👕","name":"Baju","cat":"pk"},{"emoji":"📚","name":"Buku","cat":"tl"},{"emoji":"👟","name":"Sepatu","cat":"pk"}]},{"inst":"Pilah Hewan Berkaki 2 dan Berkaki 4!","c1":{"id":"k2","lbl":"Kaki Dua 🐔"},"c2":{"id":"k4","lbl":"Kaki Empat 🐮"},"items":[{"emoji":"🐔","name":"Ayam","cat":"k2"},{"emoji":"🐮","name":"Sapi","cat":"k4"},{"emoji":"🦆","name":"Bebek","cat":"k2"},{"emoji":"🐱","name":"Kucing","cat":"k4"}]},{"inst":"Pilah Buah dan Alat Makan!","c1":{"id":"bh","lbl":"Buah 🍎"},"c2":{"id":"mk","lbl":"Alat Makan 🥄"},"items":[{"emoji":"🍎","name":"Apel","cat":"bh"},{"emoji":"🥄","name":"Sendok","cat":"mk"},{"emoji":"🍌","name":"Pisang","cat":"bh"},{"emoji":"🍴","name":"Garpu","cat":"mk"}]}]},{"id":"5-8","n":8,"title":"Mengenal Emosi","kind":"Memory Kartu","ico":"😊","meta":"3 Ronde","mem":[{"inst":"Temukan pasangan ekspresi!","pairs":[{"id":"hp","emoji":"😄","name":"Senang"},{"id":"sd","emoji":"😢","name":"Sedih"},{"id":"ag","emoji":"😠","name":"Marah"}]},{"inst":"Temukan pasangan ekspresi lainnya!","pairs":[{"id":"ww","emoji":"😲","name":"Kaget"},{"id":"lg","emoji":"😂","name":"Tertawa"},{"id":"sl","emoji":"😴","name":"Mengantuk"}]},{"inst":"Temukan pasangan ekspresi seru!","pairs":[{"id":"lv","emoji":"🥰","name":"Sayang"},{"id":"cl","emoji":"😎","name":"Keren"},{"id":"sc","emoji":"😨","name":"Takut"}]}]},{"id":"5-9","n":9,"title":"Posisi & Ruang","kind":"Kuis & Suara","ico":"📦","meta":"10 Soal","q":[{"ask":"Bola di ATAS atau di BAWAH meja?","opts":[{"lbl":"Di Atas","pic":"⚽/🪑","ok":true,"kw":["atas","di atas","satu"]},{"lbl":"Di Bawah","pic":"🪑/⚽","ok":false,"kw":["bawah","dua"]}]},{"ask":"Kucing di DALAM atau di LUAR kotak?","opts":[{"lbl":"Di Luar","pic":"📦🐱","ok":false,"kw":["luar","satu"]},{"lbl":"Di Dalam","pic":"[🐱]","ok":true,"kw":["dalam","di dalam","dua"]}]},{"ask":"Ikan berenang di mana?","opts":[{"lbl":"Di Dalam Air","pic":"🌊🐠","ok":true,"kw":["air","dalam","satu"]},{"lbl":"Di Pohon","pic":"🌳","ok":false,"kw":["pohon","dua"]}]},{"ask":"Topi dipakai di bagian mana?","opts":[{"lbl":"Di Atas Kepala","pic":"🧢","ok":true,"kw":["kepala","atas","satu"]},{"lbl":"Di Bawah Kaki","pic":"👟","ok":false,"kw":["kaki","dua"]}]},{"ask":"Akar tanaman tumbuh di mana?","opts":[{"lbl":"Di Bawah Tanah","pic":"🌱","ok":true,"kw":["bawah","tanah","satu"]},{"lbl":"Di Atas Awan","pic":"☁️","ok":false,"kw":["awan","dua"]}]},{"ask":"Buku pelajaran disimpan di mana?","opts":[{"lbl":"Di Dalam Tas","pic":"🎒📘","ok":true,"kw":["dalam","tas","satu"]},{"lbl":"Di Atas Atap","pic":"🏠","ok":false,"kw":["atap","dua"]}]},{"ask":"Bola berada DI ATAS meja. Di mana bola?","opts":[{"lbl":"Di atas","pic":"⚽","ok":true,"kw":["di atas","atas"]},{"lbl":"Di bawah","pic":"⬇️","ok":false,"kw":["di bawah","bawah"]},{"lbl":"Di dalam","pic":"📦","ok":false,"kw":["di dalam","dalam"]}]},{"ask":"Kucing berada DI DALAM kotak. Di mana kucing?","opts":[{"lbl":"Di dalam","pic":"📦","ok":true,"kw":["di dalam","dalam"]},{"lbl":"Di atas","pic":"⬆️","ok":false,"kw":["di atas","atas"]},{"lbl":"Di belakang","pic":"↩️","ok":false,"kw":["di belakang","belakang"]}]},{"ask":"Sepeda berada DI SAMPING mobil. Di mana sepeda?","opts":[{"lbl":"Di samping","pic":"🚲","ok":true,"kw":["di samping","samping"]},{"lbl":"Di dalam","pic":"📦","ok":false,"kw":["di dalam","dalam"]},{"lbl":"Di bawah","pic":"⬇️","ok":false,"kw":["di bawah","bawah"]}]},{"ask":"Buku ada DI BAWAH meja. Di mana buku?","opts":[{"lbl":"Di bawah","pic":"📘","ok":true,"kw":["di bawah","bawah"]},{"lbl":"Di atas","pic":"⬆️","ok":false,"kw":["di atas","atas"]},{"lbl":"Di dalam","pic":"📦","ok":false,"kw":["di dalam","dalam"]}]}]},{"id":"5-10","n":10,"title":"Rambu & Aturan","kind":"Kuis & Suara","ico":"🚦","meta":"10 Soal","q":[{"ask":"Lampu MERAH artinya apa?","opts":[{"lbl":"Berhenti","pic":"🛑","ok":true,"kw":["berhenti","stop","satu"]},{"lbl":"Jalan Terus","pic":"🏎️","ok":false,"kw":["jalan","dua"]}]},{"ask":"Lampu HIJAU artinya apa?","opts":[{"lbl":"Berhenti","pic":"🛑","ok":false,"kw":["berhenti","satu"]},{"lbl":"Berjalan","pic":"🟢🚗","ok":true,"kw":["jalan","berjalan","dua"]}]},{"ask":"Naik perosotan bersama teman harus bagaimana?","opts":[{"lbl":"Antre Gantian","pic":"👫","ok":true,"kw":["antre","antri","gantian","satu"]},{"lbl":"Dorong","pic":"🙅","ok":false,"kw":["dorong","dua"]}]},{"ask":"Menyeberang jalan raya di mana?","opts":[{"lbl":"Zebra Cross","pic":"🚸","ok":true,"kw":["zebra","cross","satu"]},{"lbl":"Tengah Jalan","pic":"🛣️","ok":false,"kw":["tengah","dua"]}]},{"ask":"Naik motor bersama orang tua pakai apa?","opts":[{"lbl":"Helm","pic":"⛑️","ok":true,"kw":["helm","satu"]},{"lbl":"Topi Pesta","pic":"🥳","ok":false,"kw":["topi","dua"]}]},{"ask":"Saat teman terjatuh kita sebaiknya bagaimana?","opts":[{"lbl":"Menolong","pic":"🤝","ok":true,"kw":["tolong","menolong","bantu","satu"]},{"lbl":"Menertawakan","pic":"😜","ok":false,"kw":["tertawa","dua"]}]},{"ask":"Saat lampu lalu lintas merah, kita harus ...","opts":[{"lbl":"Berhenti","pic":"🛑","ok":true,"kw":["berhenti"]},{"lbl":"Melaju cepat","pic":"🏎️","ok":false,"kw":["melaju cepat"]},{"lbl":"Bermain","pic":"⚽","ok":false,"kw":["bermain"]}]},{"ask":"Di zebra cross, pejalan kaki ...","opts":[{"lbl":"Menyeberang","pic":"🚶","ok":true,"kw":["menyeberang"]},{"lbl":"Tidur","pic":"😴","ok":false,"kw":["tidur"]},{"lbl":"Berlari di jalan","pic":"🏃","ok":false,"kw":["berlari"]}]},{"ask":"Saat naik mobil, kita memakai ...","opts":[{"lbl":"Sabuk pengaman","pic":"🚗","ok":true,"kw":["sabuk pengaman"]},{"lbl":"Topi pesta","pic":"🎉","ok":false,"kw":["topi pesta"]},{"lbl":"Sepatu roda","pic":"🛼","ok":false,"kw":["sepatu roda"]}]},{"ask":"Sebelum menyeberang, kita melihat ke ...","opts":[{"lbl":"Kanan dan kiri","pic":"👀","ok":true,"kw":["kanan","kiri"]},{"lbl":"Langit saja","pic":"☁️","ok":false,"kw":["langit"]},{"lbl":"Belakang saja","pic":"↩️","ok":false,"kw":["belakang"]}]}]}],"6":[{"id":"6-1","n":1,"title":"Suku Kata","kind":"Susun Kata","ico":"📖","meta":"10 Kata","syl":[{"word":"BOLA","emoji":"⚽","syls":["BO","LA"]},{"word":"BUKU","emoji":"📘","syls":["BU","KU"]},{"word":"BAJU","emoji":"👕","syls":["BA","JU"]},{"word":"MATA","emoji":"👀","syls":["MA","TA"]},{"word":"KUDA","emoji":"🐴","syls":["KU","DA"]},{"word":"RODA","emoji":"🛞","syls":["RO","DA"]},{"word":"KAKI","emoji":"🦶","syls":["KA","KI"]},{"word":"SUSU","emoji":"🥛","syls":["SU","SU"]},{"word":"ROTI","emoji":"🍞","syls":["RO","TI"]},{"word":"SATE","emoji":"🍢","syls":["SA","TE"]}]},{"id":"6-2","n":2,"title":"Angka 11-20","kind":"Kuis & Suara","ico":"🔢","meta":"11 Soal","q":[{"ask":"Setelah 11 angka berapa?","opts":[{"lbl":"12","pic":"1️⃣2️⃣","ok":true,"kw":["12","dua belas","satu"]},{"lbl":"14","pic":"1️⃣4️⃣","ok":false,"kw":["14","dua"]}]},{"ask":"Sebelum 15 angka berapa?","opts":[{"lbl":"13","pic":"1️⃣3️⃣","ok":false,"kw":["13","satu"]},{"lbl":"14","pic":"1️⃣4️⃣","ok":true,"kw":["14","empat belas","dua"]}]},{"ask":"Mana yang LEBIH BESAR?","opts":[{"lbl":"12","pic":"1️⃣2️⃣","ok":false,"kw":["12","satu"]},{"lbl":"18","pic":"1️⃣8️⃣","ok":true,"kw":["18","delapan belas","dua"]}]},{"ask":"Setelah 19 angka berapa?","opts":[{"lbl":"20","pic":"2️⃣0️⃣","ok":true,"kw":["20","dua puluh","satu"]},{"lbl":"17","pic":"1️⃣7️⃣","ok":false,"kw":["17","dua"]}]},{"ask":"Mana yang LEBIH KECIL?","opts":[{"lbl":"11","pic":"1️⃣1️⃣","ok":true,"kw":["11","sebelas","satu"]},{"lbl":"19","pic":"1️⃣9️⃣","ok":false,"kw":["19","dua"]}]},{"ask":"Angka di antara 16 dan 18 adalah?","opts":[{"lbl":"17","pic":"1️⃣7️⃣","ok":true,"kw":["17","tujuh belas","satu"]},{"lbl":"15","pic":"1️⃣5️⃣","ok":false,"kw":["15","dua"]}]},{"ask":"Setelah 13 angka berapa?","opts":[{"lbl":"14","pic":"1️⃣4️⃣","ok":true,"kw":["14","empat belas","satu"]},{"lbl":"16","pic":"1️⃣6️⃣","ok":false,"kw":["16","dua"]}]},{"ask":"Setelah angka 16 adalah ...","opts":[{"lbl":"17","pic":"1️⃣7️⃣","ok":true,"kw":["17","tujuh belas"]},{"lbl":"15","pic":"1️⃣5️⃣","ok":false,"kw":["15","lima belas"]}]},{"ask":"Angka sebelum 20 adalah ...","opts":[{"lbl":"19","pic":"1️⃣9️⃣","ok":true,"kw":["19","sembilan belas"]},{"lbl":"18","pic":"1️⃣8️⃣","ok":false,"kw":["18","delapan belas"]}]},{"ask":"Angka 12 dibaca ...","opts":[{"lbl":"Dua belas","pic":"1️⃣2️⃣","ok":true,"kw":["dua belas","12"]},{"lbl":"Dua puluh","pic":"2️⃣0️⃣","ok":false,"kw":["dua puluh","20"]}]},{"ask":"Mana angka yang lebih besar?","opts":[{"lbl":"18","pic":"1️⃣8️⃣","ok":true,"kw":["18","delapan belas"]},{"lbl":"14","pic":"1️⃣4️⃣","ok":false,"kw":["14","empat belas"]}]}]},{"id":"6-3","n":3,"title":"Penjumlahan","kind":"Berhitung +","ico":"➕","meta":"11 Soal","q":[{"ask":"2 apel ditambah 1 apel jadi berapa?","opts":[{"lbl":"3 Apel","pic":"🍎🍎+🍎","ok":true,"kw":["3","tiga","satu"]},{"lbl":"2 Apel","pic":"2️⃣","ok":false,"kw":["2","dua"]}]},{"ask":"3 bintang ditambah 2 bintang jadi berapa?","opts":[{"lbl":"4 Bintang","pic":"4️⃣","ok":false,"kw":["4","satu"]},{"lbl":"5 Bintang","pic":"⭐⭐⭐+⭐⭐","ok":true,"kw":["5","lima","dua"]}]},{"ask":"4 ikan ditambah 2 ikan jadi berapa?","opts":[{"lbl":"6 Ikan","pic":"🐟🐟🐟🐟+🐟🐟","ok":true,"kw":["6","enam","satu"]},{"lbl":"5 Ikan","pic":"5️⃣","ok":false,"kw":["5","dua"]}]},{"ask":"5 balon ditambah 3 balon jadi berapa?","opts":[{"lbl":"7 Balon","pic":"7️⃣","ok":false,"kw":["7","satu"]},{"lbl":"8 Balon","pic":"🎈🎈🎈🎈🎈+🎈🎈🎈","ok":true,"kw":["8","delapan","dua"]}]},{"ask":"4 stroberi ditambah 3 stroberi jadi berapa?","opts":[{"lbl":"7 Stroberi","pic":"🍓🍓🍓🍓+🍓🍓🍓","ok":true,"kw":["7","tujuh","satu"]},{"lbl":"6 Stroberi","pic":"6️⃣","ok":false,"kw":["6","dua"]}]},{"ask":"5 kue ditambah 4 kue jadi berapa?","opts":[{"lbl":"9 Kue","pic":"9️⃣","ok":true,"kw":["9","sembilan","satu"]},{"lbl":"8 Kue","pic":"8️⃣","ok":false,"kw":["8","dua"]}]},{"ask":"5 permen ditambah 5 permen jadi berapa?","opts":[{"lbl":"10 Permen","pic":"🔟","ok":true,"kw":["10","sepuluh","satu"]},{"lbl":"8 Permen","pic":"8️⃣","ok":false,"kw":["8","dua"]}]},{"ask":"3 + 2 = ...","opts":[{"lbl":"5","pic":"🖐️","ok":true,"kw":["5","lima"]},{"lbl":"4","pic":"4️⃣","ok":false,"kw":["4","empat"]},{"lbl":"6","pic":"6️⃣","ok":false,"kw":["6","enam"]}]},{"ask":"4 + 3 = ...","opts":[{"lbl":"7","pic":"7️⃣","ok":true,"kw":["7","tujuh"]},{"lbl":"6","pic":"6️⃣","ok":false,"kw":["6","enam"]},{"lbl":"8","pic":"8️⃣","ok":false,"kw":["8","delapan"]}]},{"ask":"5 + 2 = ...","opts":[{"lbl":"7","pic":"7️⃣","ok":true,"kw":["7","tujuh"]},{"lbl":"5","pic":"5️⃣","ok":false,"kw":["5","lima"]},{"lbl":"9","pic":"9️⃣","ok":false,"kw":["9","sembilan"]}]},{"ask":"6 + 4 = ...","opts":[{"lbl":"10","pic":"🔟","ok":true,"kw":["10","sepuluh"]},{"lbl":"8","pic":"8️⃣","ok":false,"kw":["8","delapan"]},{"lbl":"9","pic":"9️⃣","ok":false,"kw":["9","sembilan"]}]}]},{"id":"6-4","n":4,"title":"Pengurangan","kind":"Berhitung -","ico":"➖","meta":"11 Soal","q":[{"ask":"Ada 4 jeruk, dimakan 1. Sisa berapa?","opts":[{"lbl":"3 Jeruk","pic":"🍊🍊🍊❌","ok":true,"kw":["3","tiga","satu"]},{"lbl":"2 Jeruk","pic":"2️⃣","ok":false,"kw":["2","dua"]}]},{"ask":"Ada 5 balon, meletus 2. Sisa berapa?","opts":[{"lbl":"4 Balon","pic":"4️⃣","ok":false,"kw":["4","satu"]},{"lbl":"3 Balon","pic":"🎈🎈🎈❌❌","ok":true,"kw":["3","tiga","dua"]}]},{"ask":"Ada 6 permen, dibagi 2. Sisa berapa?","opts":[{"lbl":"4 Permen","pic":"🍬🍬🍬🍬❌❌","ok":true,"kw":["4","empat","satu"]},{"lbl":"5 Permen","pic":"5️⃣","ok":false,"kw":["5","dua"]}]},{"ask":"Ada 7 burung, terbang 3. Sisa berapa?","opts":[{"lbl":"4 Burung","pic":"🐦🐦🐦🐦❌❌❌","ok":true,"kw":["4","empat","satu"]},{"lbl":"5 Burung","pic":"5️⃣","ok":false,"kw":["5","dua"]}]},{"ask":"Ada 8 pisang, dimakan 3. Sisa berapa?","opts":[{"lbl":"6 Pisang","pic":"6️⃣","ok":false,"kw":["6","satu"]},{"lbl":"5 Pisang","pic":"🍌🍌🍌🍌🍌❌❌❌","ok":true,"kw":["5","lima","dua"]}]},{"ask":"Ada 9 apel, dimakan 2. Sisa berapa?","opts":[{"lbl":"7 Apel","pic":"7️⃣","ok":true,"kw":["7","tujuh","satu"]},{"lbl":"8 Apel","pic":"8️⃣","ok":false,"kw":["8","dua"]}]},{"ask":"Ada 10 bintang, hilang 4. Sisa berapa?","opts":[{"lbl":"6 Bintang","pic":"6️⃣","ok":true,"kw":["6","enam","satu"]},{"lbl":"5 Bintang","pic":"5️⃣","ok":false,"kw":["5","dua"]}]},{"ask":"5 - 2 = ...","opts":[{"lbl":"3","pic":"3️⃣","ok":true,"kw":["3","tiga"]},{"lbl":"2","pic":"2️⃣","ok":false,"kw":["2","dua"]},{"lbl":"4","pic":"4️⃣","ok":false,"kw":["4","empat"]}]},{"ask":"8 - 3 = ...","opts":[{"lbl":"5","pic":"5️⃣","ok":true,"kw":["5","lima"]},{"lbl":"4","pic":"4️⃣","ok":false,"kw":["4","empat"]},{"lbl":"6","pic":"6️⃣","ok":false,"kw":["6","enam"]}]},{"ask":"9 - 4 = ...","opts":[{"lbl":"5","pic":"5️⃣","ok":true,"kw":["5","lima"]},{"lbl":"3","pic":"3️⃣","ok":false,"kw":["3","tiga"]},{"lbl":"6","pic":"6️⃣","ok":false,"kw":["6","enam"]}]},{"ask":"10 - 6 = ...","opts":[{"lbl":"4","pic":"4️⃣","ok":true,"kw":["4","empat"]},{"lbl":"3","pic":"3️⃣","ok":false,"kw":["3","tiga"]},{"lbl":"5","pic":"5️⃣","ok":false,"kw":["5","lima"]}]}]},{"id":"6-5","n":5,"title":"Bandingkan","kind":"Logika Angka","ico":"⚖️","meta":"10 Soal","q":[{"ask":"5 apel dan 3 apel, mana LEBIH BANYAK?","opts":[{"lbl":"5 Apel","pic":"5🍎","ok":true,"kw":["5","lima","satu"]},{"lbl":"3 Apel","pic":"3🍎","ok":false,"kw":["3","dua"]}]},{"ask":"2 mobil dan 6 mobil, mana LEBIH SEDIKIT?","opts":[{"lbl":"2 Mobil","pic":"2🚗","ok":true,"kw":["2","dua","satu"]},{"lbl":"6 Mobil","pic":"6🚗","ok":false,"kw":["6","dua"]}]},{"ask":"9 dan 4, mana angka LEBIH BESAR?","opts":[{"lbl":"Angka 4","pic":"4️⃣","ok":false,"kw":["4","satu"]},{"lbl":"Angka 9","pic":"9️⃣","ok":true,"kw":["9","sembilan","dua"]}]},{"ask":"4 bintang dan 4 bintang, jumlahnya bagaimana?","opts":[{"lbl":"Sama Banyak","pic":"4⭐ = 4⭐","ok":true,"kw":["sama","satu"]},{"lbl":"Berbeda","pic":"❌","ok":false,"kw":["beda","dua"]}]},{"ask":"7 dan 12, mana yang LEBIH KECIL?","opts":[{"lbl":"Angka 7","pic":"7️⃣","ok":true,"kw":["7","tujuh","satu"]},{"lbl":"Angka 12","pic":"1️⃣2️⃣","ok":false,"kw":["12","dua"]}]},{"ask":"8 kue dan 5 kue, mana yang LEBIH BANYAK?","opts":[{"lbl":"8 Kue","pic":"8🍰","ok":true,"kw":["8","delapan","satu"]},{"lbl":"5 Kue","pic":"5🍰","ok":false,"kw":["5","dua"]}]},{"ask":"Mana yang lebih banyak?","opts":[{"lbl":"5 apel","pic":"🍎🍎🍎🍎🍎","ok":true,"kw":["lima apel","5 apel"]},{"lbl":"2 apel","pic":"🍎🍎","ok":false,"kw":["dua apel","2 apel"]}]},{"ask":"Mana yang lebih sedikit?","opts":[{"lbl":"3 balon","pic":"🎈🎈🎈","ok":true,"kw":["tiga balon","3 balon"]},{"lbl":"6 balon","pic":"🎈🎈🎈🎈🎈🎈","ok":false,"kw":["enam balon","6 balon"]}]},{"ask":"Bandingkan 8 dan 6. Mana yang lebih besar?","opts":[{"lbl":"8","pic":"8️⃣","ok":true,"kw":["8","delapan"]},{"lbl":"6","pic":"6️⃣","ok":false,"kw":["6","enam"]}]},{"ask":"Bandingkan 4 dan 7. Mana yang lebih kecil?","opts":[{"lbl":"4","pic":"4️⃣","ok":true,"kw":["4","empat"]},{"lbl":"7","pic":"7️⃣","ok":false,"kw":["7","tujuh"]}]}]},{"id":"6-6","n":6,"title":"Bendera","kind":"Memory Kartu","ico":"🇮🇩","meta":"3 Ronde","mem":[{"inst":"Temukan pasangan bendera!","pairs":[{"id":"id","emoji":"🇮🇩","name":"Indonesia"},{"id":"jp","emoji":"🇯🇵","name":"Jepang"},{"id":"my","emoji":"🇲🇾","name":"Malaysia"}]},{"inst":"Temukan pasangan bendera lainnya!","pairs":[{"id":"sg","emoji":"🇸🇬","name":"Singapura"},{"id":"kr","emoji":"🇰🇷","name":"Korea"},{"id":"tr","emoji":"🇹🇷","name":"Turki"}]},{"inst":"Temukan pasangan bendera dunia!","pairs":[{"id":"sa","emoji":"🇸🇦","name":"Arab Saudi"},{"id":"br","emoji":"🇧🇷","name":"Brasil"},{"id":"ps","emoji":"🇵🇸","name":"Palestina"}]}]},{"id":"6-7","n":7,"title":"Waktu & Jam","kind":"Kuis & Suara","ico":"⏰","meta":"10 Soal","q":[{"ask":"Pagi hari kita bersiap ke mana?","opts":[{"lbl":"Ke Sekolah","pic":"🌅🏫","ok":true,"kw":["sekolah","satu"]},{"lbl":"Tidur","pic":"🌙🛏️","ok":false,"kw":["tidur","dua"]}]},{"ask":"Jam menunjukkan pukul berapa?","opts":[{"lbl":"Pukul 7","pic":"🕖","ok":true,"kw":["7","tujuh","satu"]},{"lbl":"Pukul 12","pic":"🕛","ok":false,"kw":["12","dua"]}]},{"ask":"Jam menunjukkan pukul berapa?","opts":[{"lbl":"Pukul 9","pic":"🕘","ok":false,"kw":["9","satu"]},{"lbl":"Pukul 3","pic":"🕒","ok":true,"kw":["3","tiga","dua"]}]},{"ask":"Setelah hari Senin, hari apa?","opts":[{"lbl":"Selasa","pic":"📅 Sel","ok":true,"kw":["selasa","satu"]},{"lbl":"Jumat","pic":"📅 Jum","ok":false,"kw":["jumat","dua"]}]},{"ask":"Sebelum hari Sabtu, hari apa?","opts":[{"lbl":"Jumat","pic":"📅 Jum","ok":true,"kw":["jumat","satu"]},{"lbl":"Minggu","pic":"📅 Min","ok":false,"kw":["minggu","dua"]}]},{"ask":"Saat langit gelap bertabur bintang, waktu apa?","opts":[{"lbl":"Malam Hari","pic":"🌃🌙","ok":true,"kw":["malam","satu"]},{"lbl":"Pagi Hari","pic":"🌅","ok":false,"kw":["pagi","dua"]}]},{"ask":"Jarum pendek di angka 3 dan jarum panjang di 12 menunjukkan pukul ...","opts":[{"lbl":"03.00","pic":"🕒","ok":true,"kw":["03","tiga","jam tiga"]},{"lbl":"06.00","pic":"🕕","ok":false,"kw":["06","enam","jam enam"]}]},{"ask":"Satu hari memiliki ... jam.","opts":[{"lbl":"24","pic":"🕛","ok":true,"kw":["24","dua puluh empat"]},{"lbl":"12","pic":"🕛","ok":false,"kw":["12","dua belas"]}]},{"ask":"Kegiatan sarapan biasanya dilakukan pada ...","opts":[{"lbl":"Pagi","pic":"🌅","ok":true,"kw":["pagi"]},{"lbl":"Malam","pic":"🌙","ok":false,"kw":["malam"]},{"lbl":"Tengah malam","pic":"🌌","ok":false,"kw":["tengah malam"]}]},{"ask":"Kita biasanya tidur pada waktu ...","opts":[{"lbl":"Malam","pic":"🌙","ok":true,"kw":["malam"]},{"lbl":"Pagi","pic":"🌅","ok":false,"kw":["pagi"]},{"lbl":"Siang saat sekolah","pic":"🏫","ok":false,"kw":["siang"]}]}]},{"id":"6-8","n":8,"title":"Labirin","kind":"Game Labirin","ico":"🧭","meta":"3 Ronde","maze":[{"inst":"Ronde 1: Bantu Kelinci menuju Wortel!","p":"🐇","g":"🥕","grid":[[0,0,1,0,0],[1,0,1,0,1],[0,0,0,0,0],[0,1,1,1,0],[0,0,0,0,2]]},{"inst":"Ronde 2: Bantu Mobil Polisi menuju Kantor!","p":"🚓","g":"🏢","grid":[[0,1,0,0,0],[0,1,0,1,0],[0,0,0,1,0],[1,1,0,1,0],[0,0,0,0,2]]},{"inst":"Ronde 3: Bantu Roket menuju Bulan!","p":"🚀","g":"🌕","grid":[[0,0,0,1,2],[1,1,0,1,0],[0,0,0,0,0],[0,1,1,1,0],[0,0,0,0,0]]}]},{"id":"6-9","n":9,"title":"Urutan Cerita","kind":"Puzzle","ico":"🌱","meta":"3 Ronde","puzzle":[{"inst":"Urutkan Biji, Tunas, lalu Bunga!","items":[{"id":"u1","name":"1. Biji","pic":"🌰","slot":"1"},{"id":"u2","name":"2. Tunas","pic":"🌱","slot":"2"},{"id":"u3","name":"3. Bunga","pic":"🌻","slot":"3"}]},{"inst":"Urutkan Telur, Menetas, lalu Ayam!","items":[{"id":"a1","name":"1. Telur","pic":"🥚","slot":"1"},{"id":"a2","name":"2. Menetas","pic":"🐣","slot":"2"},{"id":"a3","name":"3. Ayam","pic":"🐔","slot":"3"}]},{"inst":"Urutkan Ulat, Daun, lalu Kupu-kupu!","items":[{"id":"b1","name":"1. Ulat","pic":"🐛","slot":"1"},{"id":"b2","name":"2. Daun","pic":"🌿","slot":"2"},{"id":"b3","name":"3. Kupu-kupu","pic":"🦋","slot":"3"}]}]},{"id":"6-10","n":10,"title":"Jaga Lingkungan","kind":"Kelompokkan","ico":"♻️","meta":"3 Ronde","sort":[{"inst":"Pilah Organik dan Plastik!","c1":{"id":"org","lbl":"Organik 🍃"},"c2":{"id":"pls","lbl":"Plastik ♻️"},"items":[{"emoji":"🍌","name":"Pisang","cat":"org"},{"emoji":"🧴","name":"Botol","cat":"pls"},{"emoji":"🍂","name":"Daun","cat":"org"},{"emoji":"🥫","name":"Kaleng","cat":"pls"}]},{"inst":"Pilah Sayang Bumi dan Tidak Baik!","c1":{"id":"ok","lbl":"Sayang Bumi 🌍"},"c2":{"id":"no","lbl":"Tidak Baik 🚫"},"items":[{"emoji":"🌳","name":"Tanam Pohon","cat":"ok"},{"emoji":"🔥","name":"Bakar Hutan","cat":"no"},{"emoji":"🚲","name":"Naik Sepeda","cat":"ok"},{"emoji":"🗑️","name":"Buang di Kali","cat":"no"}]},{"inst":"Pilah Benda Aman dan Berbahaya!","c1":{"id":"safe","lbl":"Aman 🧸"},"c2":{"id":"dang","lbl":"Berbahaya ⚠️"},"items":[{"emoji":"⚽","name":"Bola","cat":"safe"},{"emoji":"🔌","name":"Listrik","cat":"dang"},{"emoji":"🧩","name":"Puzzle","cat":"safe"},{"emoji":"🔪","name":"Pisau Tajam","cat":"dang"}]}]}]};
+
+  var screenNow = 'viewAge';
+  var ageNow = 4;
+  var modNow = null;
+
+  function goView(id, title, backVisible) {
+    clearTimeout(nextStepTimer);
+    stopMicCompletely();
+    stopVoice();
+    ['viewAge', 'viewModules', 'viewStage'].forEach(function(v) {
+      var el = document.getElementById(v);
+      if (el) el.className = (v === id) ? 'view active' : 'view';
+    });
+    var tt = document.getElementById('topTitle');
+    if (tt) tt.textContent = title;
+    var bb = document.getElementById('btnBackTop');
+    if (bb) bb.className = backVisible ? 'btn-nav show' : 'btn-nav';
+    screenNow = id;
+  }
+
+  function showAge(age) {
+    ageNow = age;
+    var list = DATA[String(age)] || [];
+    var holder = document.getElementById('modList');
+    if (!holder) throw new Error('Elemen modList tidak ditemukan');
+    holder.innerHTML = '';
+
+    // Render the module cards before navigation/audio work, so a voice or
+    // navigation failure cannot leave the module list empty.
+    list.forEach(function(m) {
+      var isDone = !!completed[m.id];
+      var card = document.createElement('div');
+      card.className = 'mod-box' + (isDone ? ' done' : '');
+      card.innerHTML =
+        '<span class="mod-badge">Modul ' + m.n + '</span>' +
+        '<span class="mod-kind">' + m.kind + '</span>' +
+        '<span class="mod-ico">' + m.ico + '</span>' +
+        '<div class="mod-name">' + m.title + '</div>' +
+        '<div class="mod-meta">' + m.meta + '</div>' +
+        '<div class="mod-star">' + (isDone ? '⭐⭐⭐' : '☆☆☆') + '</div>';
+      card.addEventListener('click', function() { launchModule(m); });
+      holder.appendChild(card);
+    });
+
+    // Force the expected view even if a peripheral helper throws.
+    ['viewAge', 'viewModules', 'viewStage'].forEach(function(v) {
+      var el = document.getElementById(v);
+      if (el) el.className = (v === 'viewModules') ? 'view active' : 'view';
+    });
+    var tt = document.getElementById('topTitle');
+    if (tt) tt.textContent = '📚 Modul Usia ' + age + ' Tahun';
+    var bb = document.getElementById('btnBackTop');
+    // Anak tetap terkunci pada jenjang usia dari profil login.
+    // Tombol kembali dari daftar modul disembunyikan agar tidak membuka pemilih usia 4/5/6.
+    var childLocked = false;
+    try { childLocked = sessionStorage.getItem('nusa_dev_role') === 'child'; } catch (_) {}
+    if (bb) bb.className = (childLocked ? 'btn-nav' : 'btn-nav show');
+    screenNow = 'viewModules';
+    try {
+      say('Ayo ' + callName() + ', pilih kotak modul yang ingin dimainkan!', null, false, null);
+    } catch (err) {
+      var status = document.getElementById('guideSub');
+      if (status) status.textContent = 'Modul siap. Audio bermasalah: ' + (err.message || err);
+    }
+  }
+
+  function setProgress(step, total) {
+    var pct = Math.min(100, Math.max(8, Math.round((step / total) * 100)));
+    var pv = document.getElementById('pbarVal');
+    var pn = document.getElementById('pbarNum');
+    if (pv) pv.style.width = pct + '%';
+    if (pn) pn.textContent = (Math.min(step + 1, total)) + ' / ' + total;
+  }
+
+  function completeModule() {
+    clearTimeout(nextStepTimer);
+    stopMicCompletely();
+    tone(true);
+    if (!completed[modNow.id]) {
+      completed[modNow.id] = true;
+      putVal('paud2026_done', JSON.stringify(completed));
+      refreshTop();
+    }
+    var pv = document.getElementById('pbarVal');
+    if (pv) pv.style.width = '100%';
+    var dt = document.getElementById('doneText');
+    if (dt) dt.textContent = 'Hebat sekali ' + callName() + '! Modul "' + modNow.title + '" selesai dan dapat 3 bintang!';
+    var dm = document.getElementById('doneModal');
+    if (dm) dm.className = 'show';
+    say('Hore! Hebat sekali ' + callName() + '! Kamu berhasil menyelesaikan modul ' + modNow.title + '!', null, false, null);
+  }
+
+  function matchKw(heard, kwArr) {
+    var h = ' ' + (heard || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ') + ' ';
+    for (var i = 0; i < kwArr.length; i++) {
+      var k = (kwArr[i] || '').toLowerCase().trim();
+      if (k && h.indexOf(' ' + k + ' ') !== -1) return true;
+    }
+    return false;
+  }
+
+  function launchModule(m) {
+    modNow = m;
+    goView('viewStage', m.ico + ' ' + m.title, true);
+    if (m.q) runQuiz(m, 0);
+    else if (m.puzzle) runPuzzle(m, 0);
+    else if (m.count) runCount(m, 0);
+    else if (m.mem) runMem(m, 0);
+    else if (m.sort) runSort(m, 0);
+    else if (m.pattern) runPattern(m, 0);
+    else if (m.syl) runSyl(m, 0);
+    else if (m.maze) runMaze(m, 0);
+  }
+
+  function runQuiz(m, idx) {
+    if (idx >= m.q.length) { completeModule(); return; }
+    clearTimeout(nextStepTimer);
+    setProgress(idx, m.q.length);
+    var item = m.q[idx];
+    var body = document.getElementById('stageBody');
+    var doneStep = false;
+
+    body.innerHTML = '';
+    var title = document.createElement('h3');
+    title.style.textAlign = 'center';
+    title.style.marginTop = '0';
+    title.textContent = item.ask;
+    body.appendChild(title);
+
+    var grid = document.createElement('div');
+    grid.className = 'opt-grid';
+    var optCards = [];
+    var labels = [];
+
+    item.opts.forEach(function(opt, i) {
+      labels.push(opt.lbl);
+      var el = document.createElement('div');
+      el.className = 'opt-item';
+      el.innerHTML = '<div class="opt-pic">' + opt.pic + '</div><div class="opt-title">' + opt.lbl + '</div>';
+      el.addEventListener('click', function() { choose(i); });
+      grid.appendChild(el);
+      optCards.push(el);
+    });
+    body.appendChild(grid);
+
+    function onVoice(heard) {
+      if (doneStep) return;
+      for (var i = 0; i < item.opts.length; i++) {
+        if (matchKw(heard, item.opts[i].kw)) { choose(i); break; }
+      }
+    }
+
+    function choose(i) {
+      if (doneStep) return;
+      var ch = item.opts[i];
+      var el = optCards[i];
+      if (ch.ok) {
+        doneStep = true;
+        stopMicCompletely();
+        tone(true);
+        if (el) el.className = 'opt-item good';
+        // Wait until praise finishes speaking before moving to next question
+        say('Pintar sekali ' + callName() + '! Jawabannya memang ' + ch.lbl + '!', null, false, function() {
+          nextStepTimer = setTimeout(function() { runQuiz(m, idx + 1); }, 800);
+        });
+      } else {
+        tone(false);
+        if (el) el.className = 'opt-item bad';
+        setTimeout(function() { if (el) el.className = 'opt-item'; }, 450);
+        say('Belum tepat ' + callName() + ', ayo coba lagi ya!', onVoice, true, null);
+      }
+    }
+
+    say(item.ask + ' Pilihannya: ' + labels.join(', atau ') + '.', onVoice, true, null);
+  }
+
+  function runPuzzle(m, idx) {
+    if (idx >= m.puzzle.length) { completeModule(); return; }
+    clearTimeout(nextStepTimer);
+    setProgress(idx, m.puzzle.length);
+    var r = m.puzzle[idx];
+    var body = document.getElementById('stageBody');
+    var pickedId = null;
+    var matched = 0;
+    var pieces = r.items.slice().sort(function() { return Math.random() - 0.5; });
+
+    body.innerHTML = '<div style="text-align:center;font-size:13px;font-weight:700;color:#64748B;">Ketuk gambar di bawah lalu ketuk pasangannya di atas</div>';
+    var topRow = document.createElement('div');
+    topRow.className = 'row-flex';
+    var botRow = document.createElement('div');
+    botRow.className = 'row-flex';
+
+    var pieceEls = {};
+    r.items.forEach(function(it) {
+      var sl = document.createElement('div');
+      sl.className = 'box-slot';
+      sl.style.fontSize = '40px';
+      sl.style.opacity = '0.35';
+      sl.textContent = it.slot;
+      sl.addEventListener('click', function() {
+        if (!pickedId || sl.className.indexOf('ok') !== -1) return;
+        if (pickedId === it.id) {
+          tone(true);
+          sl.className = 'box-slot ok';
+          sl.style.opacity = '1';
+          sl.textContent = it.pic;
+          if (pieceEls[it.id]) pieceEls[it.id].className = 'box-piece done';
+          pickedId = null;
+          matched++;
+          if (matched === r.items.length) {
+            say('Hebat sekali ' + callName() + '! Semua sudah pas!', null, false, function() {
+              nextStepTimer = setTimeout(function() { runPuzzle(m, idx + 1); }, 700);
+            });
+          } else {
+            say('Cocok sekali ' + callName() + '! Itu ' + it.name + '!', null, false, null);
+          }
+        } else {
+          tone(false);
+          say('Belum pas ' + callName() + ', coba tempat lain!', null, false, null);
+        }
+      });
+      topRow.appendChild(sl);
+    });
+
+    pieces.forEach(function(it) {
+      var pb = document.createElement('div');
+      pb.className = 'box-piece';
+      pb.innerHTML = '<span style="font-size:40px;">' + it.pic + '</span><span style="font-size:11px;font-weight:800;">' + it.name + '</span>';
+      pb.addEventListener('click', function() {
+        pickedId = it.id;
+        Object.keys(pieceEls).forEach(function(k) {
+          if (pieceEls[k].className.indexOf('done') === -1) pieceEls[k].className = 'box-piece';
+        });
+        pb.className = 'box-piece sel';
+      });
+      pieceEls[it.id] = pb;
+      botRow.appendChild(pb);
+    });
+
+    body.appendChild(topRow);
+    body.appendChild(botRow);
+    say(r.inst, null, false, null);
+  }
+
+  function runCount(m, idx) {
+    if (idx >= m.count.length) { completeModule(); return; }
+    clearTimeout(nextStepTimer);
+    setProgress(idx, m.count.length);
+    var r = m.count[idx];
+    var body = document.getElementById('stageBody');
+    var cnt = 0;
+    var numWords = ['', 'Satu', 'Dua', 'Tiga', 'Empat', 'Lima', 'Enam', 'Tujuh', 'Delapan', 'Sembilan', 'Sepuluh'];
+
+    body.innerHTML = '<h3 style="text-align:center;margin-top:0;">Target: <span style="color:#EF4444;">' + r.target + '</span> ' + r.name + '</h3>';
+    var area = document.createElement('div');
+    area.className = 'tap-area';
+
+    for (var i = 0; i < r.target + 2; i++) {
+      (function(el) {
+        el.className = 'tap-obj';
+        el.textContent = r.emoji;
+        el.addEventListener('click', function() {
+          if (el.className.indexOf('picked') !== -1 || cnt >= r.target) return;
+          cnt++;
+          el.className = 'tap-obj picked';
+          el.innerHTML = r.emoji + '<span class="tap-num">' + cnt + '</span>';
+          tone(true);
+          if (cnt === r.target) {
+            say('Pintar sekali ' + callName() + '! Semuanya ada ' + r.target + ' ' + r.name + '!', null, false, function() {
+              nextStepTimer = setTimeout(function() { runCount(m, idx + 1); }, 700);
+            });
+          } else {
+            say(numWords[cnt] || String(cnt), null, false, null);
+          }
+        });
+        area.appendChild(el);
+      })(document.createElement('div'));
+    }
+    body.appendChild(area);
+    say(r.inst, null, false, null);
+  }
+
+  function runMem(m, idx) {
+    if (idx >= m.mem.length) { completeModule(); return; }
+    clearTimeout(nextStepTimer);
+    setProgress(idx, m.mem.length);
+    var r = m.mem[idx];
+    var body = document.getElementById('stageBody');
+    var deck = r.pairs.concat(r.pairs).sort(function() { return Math.random() - 0.5; });
+    var openPair = [];
+    var matched = 0;
+    var busy = false;
+
+    body.innerHTML = '';
+    var board = document.createElement('div');
+    board.className = r.pairs.length >= 4 ? 'mem-board cols-4' : 'mem-board';
+
+    deck.forEach(function(item) {
+      var tile = document.createElement('div');
+      tile.className = 'mem-tile';
+      tile.textContent = '❓';
+      tile.addEventListener('click', function() {
+        if (busy || tile.className.indexOf('open') !== -1 || tile.className.indexOf('pair') !== -1) return;
+        tile.className = 'mem-tile open';
+        tile.textContent = item.emoji;
+        openPair.push({ el: tile, it: item });
+        if (openPair.length === 2) {
+          busy = true;
+          var a = openPair[0], b = openPair[1];
+          if (a.it.id === b.it.id) {
+            tone(true);
+            a.el.className = 'mem-tile pair';
+            b.el.className = 'mem-tile pair';
+            matched++;
+            openPair = []; busy = false;
+            if (matched === r.pairs.length) {
+              say('Hebat sekali ' + callName() + '! Semua pasangan ketemu!', null, false, function() {
+                nextStepTimer = setTimeout(function() { runMem(m, idx + 1); }, 700);
+              });
+            } else {
+              say('Hore ' + callName() + '! Ketemu ' + a.it.name + '!', null, false, null);
+            }
+          } else {
+            tone(false);
+            setTimeout(function() {
+              a.el.className = 'mem-tile'; a.el.textContent = '❓';
+              b.el.className = 'mem-tile'; b.el.textContent = '❓';
+              openPair = []; busy = false;
+            }, 850);
+          }
+        }
+      });
+      board.appendChild(tile);
+    });
+    body.appendChild(board);
+    say(r.inst, null, false, null);
+  }
+
+  function runSort(m, idx) {
+    if (idx >= m.sort.length) { completeModule(); return; }
+    clearTimeout(nextStepTimer);
+    setProgress(idx, m.sort.length);
+    var r = m.sort[idx];
+    var body = document.getElementById('stageBody');
+    var curItem = null;
+    var curBtn = null;
+    var sorted = 0;
+    var roundDone = false;
+
+    body.innerHTML = '';
+    var bins = document.createElement('div');
+    bins.className = 'bin-grid';
+
+    var drop1 = document.createElement('div');
+    var b1 = document.createElement('div');
+    b1.className = 'bin-box';
+    b1.innerHTML = '<div style="font-weight:900;">' + r.c1.lbl + '</div>';
+    b1.appendChild(drop1);
+
+    var drop2 = document.createElement('div');
+    var b2 = document.createElement('div');
+    b2.className = 'bin-box b2';
+    b2.innerHTML = '<div style="font-weight:900;">' + r.c2.lbl + '</div>';
+    b2.appendChild(drop2);
+
+    function handleDrop(catId, targetDrop) {
+      if (roundDone) return;
+      if (!curItem) { say('Ketuk gambar di bawah dulu ya!', null, false, null); return; }
+      if (curItem.cat === catId) {
+        tone(true);
+        targetDrop.textContent += ' ' + curItem.emoji;
+        if (curBtn) curBtn.className = 'box-piece done';
+        curItem = null; curBtn = null;
+        sorted++;
+        if (sorted === r.items.length) {
+          roundDone = true;
+          say('Pintar sekali ' + callName() + '! Semua sudah dipilah!', null, false, function() {
+            nextStepTimer = setTimeout(function() { runSort(m, idx + 1); }, 700);
+          });
+        } else {
+          say('Benar sekali ' + callName() + '!', null, false, null);
+        }
+      } else {
+        tone(false);
+        say('Coba kotak sebelahnya ya ' + callName() + '!', null, false, null);
+      }
+    }
+
+    b1.addEventListener('click', function() { handleDrop(r.c1.id, drop1); });
+    b2.addEventListener('click', function() { handleDrop(r.c2.id, drop2); });
+    bins.appendChild(b1); bins.appendChild(b2);
+    body.appendChild(bins);
+
+    var row = document.createElement('div');
+    row.className = 'row-flex';
+    var allBtns = [];
+    r.items.forEach(function(it) {
+      var btn = document.createElement('div');
+      btn.className = 'box-piece';
+      btn.innerHTML = '<span style="font-size:38px;">' + it.emoji + '</span><span style="font-size:11px;font-weight:800;">' + it.name + '</span>';
+      btn.addEventListener('click', function() {
+        if (roundDone || btn.className.indexOf('done') !== -1) return;
+        allBtns.forEach(function(x) { if (x.className.indexOf('done') === -1) x.className = 'box-piece'; });
+        btn.className = 'box-piece sel';
+        curItem = it; curBtn = btn;
+      });
+      allBtns.push(btn);
+      row.appendChild(btn);
+    });
+    body.appendChild(row);
+    say(r.inst, null, false, null);
+  }
+
+  function runPattern(m, idx) {
+    if (idx >= m.pattern.length) { completeModule(); return; }
+    clearTimeout(nextStepTimer);
+    setProgress(idx, m.pattern.length);
+    var r = m.pattern[idx];
+    var body = document.getElementById('stageBody');
+    var locked = false;
+
+    body.innerHTML = '';
+    var seqEl = document.createElement('div');
+    seqEl.className = 'seq-bar';
+    var askCell = null;
+    r.seq.forEach(function(s) {
+      var c = document.createElement('div');
+      if (s === '?') { c.className = 'seq-cell ask'; c.textContent = '?'; askCell = c; }
+      else { c.className = 'seq-cell'; c.textContent = s; }
+      seqEl.appendChild(c);
+    });
+    body.appendChild(seqEl);
+
+    var grid = document.createElement('div');
+    grid.className = 'opt-grid';
+    var cards = [];
+    var names = [];
+    r.opts.forEach(function(o, i) {
+      names.push(o.lbl);
+      var el = document.createElement('div');
+      el.className = 'opt-item';
+      el.innerHTML = '<div class="opt-pic">' + o.pic + '</div><div class="opt-title">' + o.lbl + '</div>';
+      el.addEventListener('click', function() { pick(i); });
+      grid.appendChild(el);
+      cards.push(el);
+    });
+    body.appendChild(grid);
+
+    function onVoice(heard) {
+      if (locked) return;
+      for (var i = 0; i < r.opts.length; i++) {
+        if (matchKw(heard, r.opts[i].kw)) { pick(i); break; }
+      }
+    }
+
+    function pick(i) {
+      if (locked) return;
+      var ch = r.opts[i];
+      var el = cards[i];
+      if (ch.ok) {
+        locked = true;
+        stopMicCompletely();
+        tone(true);
+        if (el) el.className = 'opt-item good';
+        if (askCell) { askCell.className = 'seq-cell ans'; askCell.textContent = ch.pic; }
+        say('Hebat sekali ' + callName() + '! Polanya sudah lengkap!', null, false, function() {
+          nextStepTimer = setTimeout(function() { runPattern(m, idx + 1); }, 800);
+        });
+      } else {
+        tone(false);
+        if (el) el.className = 'opt-item bad';
+        setTimeout(function() { if (el) el.className = 'opt-item'; }, 450);
+        say('Coba perhatikan lagi polanya ya ' + callName() + '!', onVoice, true, null);
+      }
+    }
+
+    say(r.inst + ' Pilihannya: ' + names.join(' atau ') + '.', onVoice, true, null);
+  }
+
+  function runSyl(m, idx) {
+    if (idx >= m.syl.length) { completeModule(); return; }
+    clearTimeout(nextStepTimer);
+    setProgress(idx, m.syl.length);
+    var r = m.syl[idx];
+    var body = document.getElementById('stageBody');
+    var built = 0;
+    var pool = r.syls.concat(['MI', 'PA']).sort(function() { return Math.random() - 0.5; });
+
+    body.innerHTML = '<div style="text-align:center;font-size:60px;">' + r.emoji + '</div>';
+    var slotsWrap = document.createElement('div');
+    slotsWrap.className = 'syl-row';
+    var slotEls = [];
+    r.syls.forEach(function() {
+      var sl = document.createElement('div');
+      sl.className = 'syl-box';
+      sl.textContent = '?';
+      slotsWrap.appendChild(sl);
+      slotEls.push(sl);
+    });
+    body.appendChild(slotsWrap);
+
+    var chipsWrap = document.createElement('div');
+    chipsWrap.className = 'row-flex';
+    pool.forEach(function(syl) {
+      var ch = document.createElement('button');
+      ch.type = 'button';
+      ch.className = 'syl-chip';
+      ch.textContent = syl;
+      ch.addEventListener('click', function() {
+        if (built >= r.syls.length || ch.className.indexOf('used') !== -1) return;
+        var exp = r.syls[built];
+        if (syl === exp) {
+          tone(true);
+          if (slotEls[built]) { slotEls[built].className = 'syl-box ok'; slotEls[built].textContent = syl; }
+          ch.className = 'syl-chip used';
+          built++;
+          if (built === r.syls.length) {
+            say('Pintar sekali ' + callName() + '! Dibaca ' + r.word + '!', null, false, function() {
+              nextStepTimer = setTimeout(function() { runSyl(m, idx + 1); }, 700);
+            });
+          } else {
+            say(syl.toLowerCase(), null, false, null);
+          }
+        } else {
+          tone(false);
+          say('Cari suku kata ' + exp + ' ya!', null, false, null);
+        }
+      });
+      chipsWrap.appendChild(ch);
+    });
+    body.appendChild(chipsWrap);
+    say('Susun suku kata untuk gambar ' + r.word + '!', null, false, null);
+  }
+
+  function runMaze(m, idx) {
+    if (idx >= m.maze.length) { completeModule(); return; }
+    clearTimeout(nextStepTimer);
+    setProgress(idx, m.maze.length);
+    var r = m.maze[idx];
+    var pos = { row: 0, col: 0 };
+    var mazeFinished = false;
+
+    function renderBoard() {
+      var body = document.getElementById('stageBody');
+      body.innerHTML = '';
+      var mapEl = document.createElement('div');
+      mapEl.className = 'maze-map';
+      for (var row = 0; row < 5; row++) {
+        for (var col = 0; col < 5; col++) {
+          var sq = document.createElement('div');
+          var v = r.grid[row][col];
+          sq.className = 'maze-sq' + (v === 1 ? ' tree' : (v === 2 ? ' target' : ''));
+          if (row === pos.row && col === pos.col) sq.textContent = r.p;
+          else if (v === 1) sq.textContent = '🌳';
+          else if (v === 2) sq.textContent = r.g;
+          mapEl.appendChild(sq);
+        }
+      }
+      body.appendChild(mapEl);
+
+      var pad = document.createElement('div');
+      pad.className = 'pad-box';
+      var dirs = [
+        [null, null], ['⬆️', -1, 0], [null, null],
+        ['⬅️', 0, -1], ['⬇️', 1, 0], ['➡️', 0, 1]
+      ];
+      dirs.forEach(function(d) {
+        if (!d[0]) {
+          pad.appendChild(document.createElement('div'));
+        } else {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'pad-btn';
+          b.textContent = d[0];
+          b.addEventListener('click', function() { moveStep(d[1], d[2]); });
+          pad.appendChild(b);
+        }
+      });
+      body.appendChild(pad);
+    }
+
+    function moveStep(dr, dc) {
+      if (mazeFinished) return;
+      var nr = pos.row + dr;
+      var nc = pos.col + dc;
+      if (nr < 0 || nr >= 5 || nc < 0 || nc >= 5) { tone(false); return; }
+      if (r.grid[nr][nc] === 1) { tone(false); say('Ada pohon, cari jalan lain ya!', null, false, null); return; }
+      pos = { row: nr, col: nc };
+      renderBoard();
+      if (r.grid[nr][nc] === 2) {
+        mazeFinished = true;
+        tone(true);
+        say('Yeay ' + callName() + '! Berhasil sampai tujuan!', null, false, function() {
+          nextStepTimer = setTimeout(function() { runMaze(m, idx + 1); }, 700);
+        });
+      }
+    }
+
+    renderBoard();
+    say(r.inst, null, false, null);
+  }
+
+  var nameInp = document.getElementById('inputChildName');
+  if (nameInp && childName) nameInp.value = childName;
+
+  document.getElementById('btnStartNow').addEventListener('click', function() {
+    childName = nameInp ? (nameInp.value || '').trim() : '';
+    putVal('paud2026_name', childName);
+    refreshTop();
+    var wb = document.getElementById('welcomeBox');
+    if (wb) wb.style.display = 'none';
+    tone(true);
+    say('Halo ' + callName() + '! Pilih usia 4, 5, atau 6 tahun untuk mulai belajar!', null, false, null);
+  });
+
+  document.getElementById('btnEditName').addEventListener('click', function() {
+    clearTimeout(nextStepTimer);
+    stopMicCompletely();
+    stopVoice();
+    if (nameInp) nameInp.value = childName;
+    var wb = document.getElementById('welcomeBox');
+    if (wb) wb.style.display = 'flex';
+  });
+
+  document.getElementById('btnBackTop').addEventListener('click', function() {
+    if (screenNow === 'viewStage') showAge(ageNow);
+    else if (screenNow === 'viewModules') {
+      var childLocked = false;
+      try { childLocked = sessionStorage.getItem('nusa_dev_role') === 'child'; } catch (_) {}
+      if (childLocked) {
+        // Jangan izinkan akun anak berpindah jenjang; tetap pada modul usia profilnya.
+        say('Pilih modul untuk usia ' + ageNow + ' tahun ya, ' + callName() + '!', null, false, null);
+        return;
+      }
+      goView('viewAge', '🌟 Dunia Belajar PAUD', false);
+      say('Pilih usia kamu dulu ya ' + callName() + '!', null, false, null);
+    }
+  });
+
+  document.getElementById('btnCloseDone').addEventListener('click', function() {
+    var dm = document.getElementById('doneModal');
+    if (dm) dm.className = '';
+    showAge(ageNow);
+  });
+
+  document.querySelectorAll('.age-box').forEach(function(box) {
+    box.addEventListener('click', function() {
+      var a = parseInt(box.getAttribute('data-age'), 10);
+      try {
+        showAge(a);
+      } catch (err) {
+        var status = document.getElementById('guideSub');
+        if (status) status.textContent = 'Gagal membuka modul: ' + (err.message || err);
+        // Fallback: expose the module list view and keep the error visible.
+        ['viewAge', 'viewModules', 'viewStage'].forEach(function(v) {
+          var el = document.getElementById(v);
+          if (el) el.className = (v === 'viewModules') ? 'view active' : 'view';
+        });
+      }
+    });
+  });
+
+  // Public bridge for the authentication layer: open modules matching the
+  // authenticated child's age without exposing the private showAge function.
+  window.nusaOpenAgeModules = function(age) {
+    var n = Number(age);
+    if ([4, 5, 6].indexOf(n) === -1) n = 4;
+    showAge(n);
+  };
+})();
+
+
+(function(){
+  'use strict';
+  var selectedRole='teacher', profilesLoaded=false, teacherSessionToken='';
+  var gate=document.getElementById('authGate'), status=document.getElementById('authStatus');
+  function msg(s,ok){status.textContent=s||'';status.style.color=ok?'#137547':'#b42318';}
+  function busy(btn,on){btn.disabled=!!on;btn.textContent=on?'Memeriksa...':btn.dataset.label;}
+  ['btnTeacherLogin','btnChildLogin'].forEach(function(id){var b=document.getElementById(id);b.dataset.label=b.textContent;});
+  function choose(role){selectedRole=role;document.getElementById('teacherPanel').hidden=role!=='teacher';document.getElementById('childPanel').hidden=role!=='child';document.getElementById('tabTeacher').classList.toggle('active',role==='teacher');document.getElementById('tabChild').classList.toggle('active',role==='child');msg('');if(role==='child'&&!profilesLoaded)loadProfiles();}
+  function loadProfiles(){var sel=document.getElementById('authChildSelect');sel.innerHTML='<option value="">Memuat profil...</option>';if(!(window.google&&google.script&&google.script.run)){sel.innerHTML='<option value="">Profil tersedia setelah backend DEV dipasang</option>';msg('Backend autentikasi DEV belum terhubung.');return;}google.script.run.withSuccessHandler(function(rows){profilesLoaded=true;sel.innerHTML='<option value="">Pilih profil anak</option>';(rows||[]).forEach(function(p){var o=document.createElement('option');o.value=p.childId;o.textContent=p.displayName+' — Usia '+p.age+' tahun';sel.appendChild(o);});if(!rows||!rows.length)msg('Belum ada profil anak aktif. Minta admin menyiapkan akun DEV.');}).withFailureHandler(function(){sel.innerHTML='<option value="">Gagal memuat profil</option>';msg('Profil gagal dimuat. Periksa backend DEV.');}).listActiveChildProfiles();}
+  document.getElementById('tabTeacher').addEventListener('click',function(){choose('teacher');});document.getElementById('tabChild').addEventListener('click',function(){choose('child');});
+  document.getElementById('btnTeacherLogin').addEventListener('click',function(){var b=this,u=document.getElementById('authTeacherUser').value.trim(),p=document.getElementById('authTeacherPass').value;if(!u||!p){msg('Isi username dan password terlebih dahulu.');return;}if(!(window.google&&google.script&&google.script.run)){msg('Backend autentikasi DEV belum terhubung.');return;}busy(b,true);google.script.run.withSuccessHandler(function(r){busy(b,false);if(!r||!r.ok){msg((r&&r.message)||'Login gagal.');return;}teacherSessionToken=r.sessionToken||'';if(!teacherSessionToken){msg('Login berhasil tetapi token sesi tidak diterima. Pastikan Kode.gs R4 terpasang dan web app DEV sudah diperbarui.');return;}sessionStorage.setItem('nusa_dev_session_token',teacherSessionToken);sessionStorage.setItem('nusa_dev_role','teacher');sessionStorage.setItem('nusa_dev_name',r.displayName||u);enterApp(r.displayName||u);document.getElementById('childAdminPanel').hidden=false;loadTeacherChildList();}).withFailureHandler(function(){busy(b,false);msg('Login gagal diproses oleh server DEV.');}).loginTeacher(u,p);});
+  document.getElementById('btnChildLogin').addEventListener('click',function(){var b=this,id=document.getElementById('authChildSelect').value,pin=document.getElementById('authChildPin').value;if(!id||!pin){msg('Pilih profil dan masukkan PIN.');return;}if(!(window.google&&google.script&&google.script.run)){msg('Backend autentikasi DEV belum terhubung.');return;}busy(b,true);google.script.run.withSuccessHandler(function(r){busy(b,false);if(!r||!r.ok){msg((r&&r.message)||'PIN tidak cocok.');return;}sessionStorage.setItem('nusa_dev_role','child');sessionStorage.setItem('nusa_dev_name',r.displayName||'Adik Pintar');sessionStorage.setItem('nusa_dev_child_age',String(Number(r.age)||4));enterApp(r.displayName||'Adik Pintar');if(typeof window.nusaOpenAgeModules==='function'){window.nusaOpenAgeModules(Number(r.age)||4);}else{msg('Login berhasil, tetapi modul sesuai usia belum dapat dibuka. Muat ulang aplikasi DEV.');}}).withFailureHandler(function(){busy(b,false);msg('Login gagal diproses oleh server DEV.');}).loginChildWithPin(id,pin);});
+  document.getElementById('btnCloseChildAdmin').addEventListener('click',function(){document.getElementById('childAdminPanel').hidden=true;});
+  var childRows=[];
+  function setAdminStatus(message,ok){var el=document.getElementById('childAdminStatus');el.style.color=ok?'#137547':'#b42318';el.textContent=message||'';}
+  function resetChildForm(){document.getElementById('editingChildId').value='';document.getElementById('newChildFullName').value='';document.getElementById('newChildNickname').value='';document.getElementById('newChildAge').value='5';document.getElementById('newChildClass').value='';document.getElementById('newChildPin').value='';document.getElementById('newChildActive').checked=true;document.getElementById('childFormHeading').textContent='Tambah siswa';document.getElementById('btnSaveChildProfile').textContent='Tambah siswa';document.getElementById('btnCancelChildEdit').hidden=true;}
+  function loadTeacherChildList(){var box=document.getElementById('childManagementList');if(!teacherSessionToken){box.textContent='Sesi guru tidak tersedia. Silakan login ulang.';return;}box.textContent='Memuat daftar siswa...';google.script.run.withSuccessHandler(function(rows){childRows=rows||[];box.innerHTML='';if(!childRows.length){var empty=document.createElement('div');empty.style.cssText='font-size:12px;color:#64748b;padding:10px';empty.textContent='Belum ada data siswa. Tambahkan siswa melalui formulir di bawah.';box.appendChild(empty);return;}childRows.forEach(function(row){var card=document.createElement('div');card.style.cssText='border:1px solid #e1e9e3;border-radius:12px;padding:10px;display:flex;gap:10px;align-items:center;justify-content:space-between';var info=document.createElement('div');info.style.cssText='min-width:0;flex:1';var name=document.createElement('strong');name.style.cssText='display:block;font-size:13px;overflow-wrap:anywhere';name.textContent=row.displayName;var meta=document.createElement('div');meta.style.cssText='font-size:11px;color:#64748b;margin-top:3px';meta.textContent=(row.nickname||'Tanpa panggilan')+' · Usia '+row.age+' · Kelas '+(row.className||'-');var state=document.createElement('div');state.style.cssText='font-size:11px;margin-top:4px;color:'+(row.active?'#137547':'#b42318');state.textContent=row.active?'Aktif':'Nonaktif';info.appendChild(name);info.appendChild(meta);info.appendChild(state);var actions=document.createElement('div');actions.style.cssText='display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end';var edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.style.cssText='border:1px solid #dbe5dc;background:#f5faf6;border-radius:8px;padding:6px 8px;cursor:pointer';edit.addEventListener('click',function(){document.getElementById('editingChildId').value=row.childId;document.getElementById('newChildFullName').value=row.displayName;document.getElementById('newChildNickname').value=row.nickname||'';document.getElementById('newChildAge').value=String(row.age);document.getElementById('newChildClass').value=row.className||'';document.getElementById('newChildPin').value='';document.getElementById('newChildActive').checked=!!row.active;document.getElementById('childFormHeading').textContent='Edit siswa';document.getElementById('btnSaveChildProfile').textContent='Simpan perubahan';document.getElementById('btnCancelChildEdit').hidden=false;setAdminStatus('Mode edit: '+row.displayName,true);});var toggle=document.createElement('button');toggle.type='button';toggle.textContent=row.active?'Nonaktifkan':'Aktifkan';toggle.style.cssText='border:1px solid #dbe5dc;background:'+(row.active?'#fff5f5':'#effaf2')+';border-radius:8px;padding:6px 8px;cursor:pointer';toggle.addEventListener('click',function(){var action=row.active?'menonaktifkan':'mengaktifkan';if(!confirm('Yakin ingin '+action+' akun '+row.displayName+'?'))return;toggle.disabled=true;google.script.run.withSuccessHandler(function(r){toggle.disabled=false;if(!r||!r.ok){setAdminStatus('Perubahan status gagal.',false);return;}setAdminStatus(r.message,true);loadTeacherChildList();profilesLoaded=false;}).withFailureHandler(function(e){toggle.disabled=false;setAdminStatus((e&&e.message)||'Gagal mengubah status siswa.',false);}).updateChildProfileForTeacher(teacherSessionToken,{childId:row.childId,displayName:row.displayName,nickname:row.nickname||row.displayName,age:row.age,className:row.className||'A',active:!row.active,pin:''});});actions.appendChild(edit);actions.appendChild(toggle);card.appendChild(info);card.appendChild(actions);box.appendChild(card);});}).withFailureHandler(function(e){box.textContent=(e&&e.message)||'Gagal memuat daftar siswa. Pastikan backend DEV terbaru terpasang.';}).listChildProfilesForTeacher(teacherSessionToken);}
+  document.getElementById('btnRefreshChildList').addEventListener('click',loadTeacherChildList);
+  document.getElementById('btnCancelChildEdit').addEventListener('click',function(){resetChildForm();setAdminStatus('',true);});
+  document.getElementById('btnSaveChildProfile').addEventListener('click',function(){
+    var b=this,pin=document.getElementById('newChildPin').value,editingId=document.getElementById('editingChildId').value;
+    var payload={childId:editingId,displayName:document.getElementById('newChildFullName').value.trim(),nickname:document.getElementById('newChildNickname').value.trim(),age:Number(document.getElementById('newChildAge').value),className:document.getElementById('newChildClass').value.trim(),pin:pin,active:document.getElementById('newChildActive').checked};
+    if(!payload.displayName||!payload.nickname||!payload.className||(!editingId&&!/^[0-9]{4,8}$/.test(pin))||(pin&&!/^[0-9]{4,8}$/.test(pin))){setAdminStatus('Lengkapi nama, panggilan, kelas, dan PIN 4–8 angka. PIN wajib untuk siswa baru.',false);return;}
+    if(!teacherSessionToken){setAdminStatus('Sesi guru tidak tersedia. Silakan login ulang.',false);return;}
+    b.disabled=true;b.textContent='Menyimpan...';setAdminStatus('');
+    var runner=google.script.run.withSuccessHandler(function(r){b.disabled=false;if(!r||!r.ok){b.textContent=editingId?'Simpan perubahan':'Tambah siswa';setAdminStatus('Data belum tersimpan.',false);return;}document.getElementById('newChildPin').value='';setAdminStatus(r.message+(r.childId?' ID: '+r.childId:''),true);resetChildForm();loadTeacherChildList();profilesLoaded=false;}).withFailureHandler(function(e){b.disabled=false;b.textContent=editingId?'Simpan perubahan':'Tambah siswa';setAdminStatus((e&&e.message)||'Gagal menyimpan data siswa. Periksa database DEV.',false);});
+    if(editingId)runner.updateChildProfileForTeacher(teacherSessionToken,payload);else runner.addChildProfileForTeacher(teacherSessionToken,payload);
+  });
+  function enterApp(name){document.body.classList.remove('auth-locked');gate.hidden=true;var inp=document.getElementById('inputChildName');if(inp&&name){inp.value=name;}var top=document.getElementById('topName');if(top&&name)top.textContent=name;}
+  // Restore the short-lived token only for server-validated actions. The server revalidates
+  // every write against AUTH_SESSIONS and AUTH_USERS; stored client state never bypasses auth.
+  var savedToken=sessionStorage.getItem('nusa_dev_session_token')||'';
+  if(savedToken && sessionStorage.getItem('nusa_dev_role')==='teacher'){
+    teacherSessionToken=savedToken;
+    document.getElementById('childAdminPanel').hidden=false;
+    loadTeacherChildList();
+  }
+})();
+
+</script>
+
+<script>
+(function(){
+  'use strict';
+  var selectedRole='teacher', profilesLoaded=false, teacherSessionToken='';
+  var gate=document.getElementById('authGate'), status=document.getElementById('authStatus');
+  function msg(s,ok){status.textContent=s||'';status.style.color=ok?'#137547':'#b42318';}
+  function busy(btn,on){btn.disabled=!!on;btn.textContent=on?'Memeriksa...':btn.dataset.label;}
+  ['btnTeacherLogin','btnChildLogin'].forEach(function(id){var b=document.getElementById(id);b.dataset.label=b.textContent;});
+  function choose(role){selectedRole=role;document.getElementById('teacherPanel').hidden=role!=='teacher';document.getElementById('childPanel').hidden=role!=='child';document.getElementById('tabTeacher').classList.toggle('active',role==='teacher');document.getElementById('tabChild').classList.toggle('active',role==='child');msg('');if(role==='child'&&!profilesLoaded)loadProfiles();}
+  function loadProfiles(){var sel=document.getElementById('authChildSelect');sel.innerHTML='<option value="">Memuat profil...</option>';if(!(window.google&&google.script&&google.script.run)){sel.innerHTML='<option value="">Profil tersedia setelah backend DEV dipasang</option>';msg('Backend autentikasi DEV belum terhubung.');return;}google.script.run.withSuccessHandler(function(rows){profilesLoaded=true;sel.innerHTML='<option value="">Pilih profil anak</option>';(rows||[]).forEach(function(p){var o=document.createElement('option');o.value=p.childId;o.textContent=p.displayName+' — Usia '+p.age+' tahun';sel.appendChild(o);});if(!rows||!rows.length)msg('Belum ada profil anak aktif. Minta admin menyiapkan akun DEV.');}).withFailureHandler(function(){sel.innerHTML='<option value="">Gagal memuat profil</option>';msg('Profil gagal dimuat. Periksa backend DEV.');}).listActiveChildProfiles();}
+  document.getElementById('tabTeacher').addEventListener('click',function(){choose('teacher');});document.getElementById('tabChild').addEventListener('click',function(){choose('child');});
+  document.getElementById('btnTeacherLogin').addEventListener('click',function(){var b=this,u=document.getElementById('authTeacherUser').value.trim(),p=document.getElementById('authTeacherPass').value;if(!u||!p){msg('Isi username dan password terlebih dahulu.');return;}if(!(window.google&&google.script&&google.script.run)){msg('Backend autentikasi DEV belum terhubung.');return;}busy(b,true);google.script.run.withSuccessHandler(function(r){busy(b,false);if(!r||!r.ok){msg((r&&r.message)||'Login gagal.');return;}teacherSessionToken=r.sessionToken||'';if(!teacherSessionToken){msg('Login berhasil tetapi token sesi tidak diterima. Pastikan Kode.gs R4 terpasang dan web app DEV sudah diperbarui.');return;}sessionStorage.setItem('nusa_dev_session_token',teacherSessionToken);sessionStorage.setItem('nusa_dev_role','teacher');sessionStorage.setItem('nusa_dev_name',r.displayName||u);enterApp(r.displayName||u);document.getElementById('childAdminPanel').hidden=false;loadTeacherChildList();}).withFailureHandler(function(){busy(b,false);msg('Login gagal diproses oleh server DEV.');}).loginTeacher(u,p);});
+  document.getElementById('btnChildLogin').addEventListener('click',function(){var b=this,id=document.getElementById('authChildSelect').value,pin=document.getElementById('authChildPin').value;if(!id||!pin){msg('Pilih profil dan masukkan PIN.');return;}if(!(window.google&&google.script&&google.script.run)){msg('Backend autentikasi DEV belum terhubung.');return;}busy(b,true);google.script.run.withSuccessHandler(function(r){busy(b,false);if(!r||!r.ok){msg((r&&r.message)||'PIN tidak cocok.');return;}sessionStorage.setItem('nusa_dev_role','child');sessionStorage.setItem('nusa_dev_name',r.displayName||'Adik Pintar');sessionStorage.setItem('nusa_dev_child_age',String(Number(r.age)||4));enterApp(r.displayName||'Adik Pintar');if(typeof window.nusaOpenAgeModules==='function'){window.nusaOpenAgeModules(Number(r.age)||4);}else{msg('Login berhasil, tetapi modul sesuai usia belum dapat dibuka. Muat ulang aplikasi DEV.');}}).withFailureHandler(function(){busy(b,false);msg('Login gagal diproses oleh server DEV.');}).loginChildWithPin(id,pin);});
+  document.getElementById('btnCloseChildAdmin').addEventListener('click',function(){document.getElementById('childAdminPanel').hidden=true;});
+  var childRows=[];
+  function setAdminStatus(message,ok){var el=document.getElementById('childAdminStatus');el.style.color=ok?'#137547':'#b42318';el.textContent=message||'';}
+  function resetChildForm(){document.getElementById('editingChildId').value='';document.getElementById('newChildFullName').value='';document.getElementById('newChildNickname').value='';document.getElementById('newChildAge').value='5';document.getElementById('newChildClass').value='';document.getElementById('newChildPin').value='';document.getElementById('newChildActive').checked=true;document.getElementById('childFormHeading').textContent='Tambah siswa';document.getElementById('btnSaveChildProfile').textContent='Tambah siswa';document.getElementById('btnCancelChildEdit').hidden=true;}
+  function loadTeacherChildList(){var box=document.getElementById('childManagementList');if(!teacherSessionToken){box.textContent='Sesi guru tidak tersedia. Silakan login ulang.';return;}box.textContent='Memuat daftar siswa...';google.script.run.withSuccessHandler(function(rows){childRows=rows||[];box.innerHTML='';if(!childRows.length){var empty=document.createElement('div');empty.style.cssText='font-size:12px;color:#64748b;padding:10px';empty.textContent='Belum ada data siswa. Tambahkan siswa melalui formulir di bawah.';box.appendChild(empty);return;}childRows.forEach(function(row){var card=document.createElement('div');card.style.cssText='border:1px solid #e1e9e3;border-radius:12px;padding:10px;display:flex;gap:10px;align-items:center;justify-content:space-between';var info=document.createElement('div');info.style.cssText='min-width:0;flex:1';var name=document.createElement('strong');name.style.cssText='display:block;font-size:13px;overflow-wrap:anywhere';name.textContent=row.displayName;var meta=document.createElement('div');meta.style.cssText='font-size:11px;color:#64748b;margin-top:3px';meta.textContent=(row.nickname||'Tanpa panggilan')+' · Usia '+row.age+' · Kelas '+(row.className||'-');var state=document.createElement('div');state.style.cssText='font-size:11px;margin-top:4px;color:'+(row.active?'#137547':'#b42318');state.textContent=row.active?'Aktif':'Nonaktif';info.appendChild(name);info.appendChild(meta);info.appendChild(state);var actions=document.createElement('div');actions.style.cssText='display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end';var edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.style.cssText='border:1px solid #dbe5dc;background:#f5faf6;border-radius:8px;padding:6px 8px;cursor:pointer';edit.addEventListener('click',function(){document.getElementById('editingChildId').value=row.childId;document.getElementById('newChildFullName').value=row.displayName;document.getElementById('newChildNickname').value=row.nickname||'';document.getElementById('newChildAge').value=String(row.age);document.getElementById('newChildClass').value=row.className||'';document.getElementById('newChildPin').value='';document.getElementById('newChildActive').checked=!!row.active;document.getElementById('childFormHeading').textContent='Edit siswa';document.getElementById('btnSaveChildProfile').textContent='Simpan perubahan';document.getElementById('btnCancelChildEdit').hidden=false;setAdminStatus('Mode edit: '+row.displayName,true);});var toggle=document.createElement('button');toggle.type='button';toggle.textContent=row.active?'Nonaktifkan':'Aktifkan';toggle.style.cssText='border:1px solid #dbe5dc;background:'+(row.active?'#fff5f5':'#effaf2')+';border-radius:8px;padding:6px 8px;cursor:pointer';toggle.addEventListener('click',function(){var action=row.active?'menonaktifkan':'mengaktifkan';if(!confirm('Yakin ingin '+action+' akun '+row.displayName+'?'))return;toggle.disabled=true;google.script.run.withSuccessHandler(function(r){toggle.disabled=false;if(!r||!r.ok){setAdminStatus('Perubahan status gagal.',false);return;}setAdminStatus(r.message,true);loadTeacherChildList();profilesLoaded=false;}).withFailureHandler(function(e){toggle.disabled=false;setAdminStatus((e&&e.message)||'Gagal mengubah status siswa.',false);}).updateChildProfileForTeacher(teacherSessionToken,{childId:row.childId,displayName:row.displayName,nickname:row.nickname||row.displayName,age:row.age,className:row.className||'A',active:!row.active,pin:''});});actions.appendChild(edit);actions.appendChild(toggle);card.appendChild(info);card.appendChild(actions);box.appendChild(card);});}).withFailureHandler(function(e){box.textContent=(e&&e.message)||'Gagal memuat daftar siswa. Pastikan backend DEV terbaru terpasang.';}).listChildProfilesForTeacher(teacherSessionToken);}
+  document.getElementById('btnRefreshChildList').addEventListener('click',loadTeacherChildList);
+  document.getElementById('btnCancelChildEdit').addEventListener('click',function(){resetChildForm();setAdminStatus('',true);});
+  document.getElementById('btnSaveChildProfile').addEventListener('click',function(){
+    var b=this,pin=document.getElementById('newChildPin').value,editingId=document.getElementById('editingChildId').value;
+    var payload={childId:editingId,displayName:document.getElementById('newChildFullName').value.trim(),nickname:document.getElementById('newChildNickname').value.trim(),age:Number(document.getElementById('newChildAge').value),className:document.getElementById('newChildClass').value.trim(),pin:pin,active:document.getElementById('newChildActive').checked};
+    if(!payload.displayName||!payload.nickname||!payload.className||(!editingId&&!/^[0-9]{4,8}$/.test(pin))||(pin&&!/^[0-9]{4,8}$/.test(pin))){setAdminStatus('Lengkapi nama, panggilan, kelas, dan PIN 4–8 angka. PIN wajib untuk siswa baru.',false);return;}
+    if(!teacherSessionToken){setAdminStatus('Sesi guru tidak tersedia. Silakan login ulang.',false);return;}
+    b.disabled=true;b.textContent='Menyimpan...';setAdminStatus('');
+    var runner=google.script.run.withSuccessHandler(function(r){b.disabled=false;if(!r||!r.ok){b.textContent=editingId?'Simpan perubahan':'Tambah siswa';setAdminStatus('Data belum tersimpan.',false);return;}document.getElementById('newChildPin').value='';setAdminStatus(r.message+(r.childId?' ID: '+r.childId:''),true);resetChildForm();loadTeacherChildList();profilesLoaded=false;}).withFailureHandler(function(e){b.disabled=false;b.textContent=editingId?'Simpan perubahan':'Tambah siswa';setAdminStatus((e&&e.message)||'Gagal menyimpan data siswa. Periksa database DEV.',false);});
+    if(editingId)runner.updateChildProfileForTeacher(teacherSessionToken,payload);else runner.addChildProfileForTeacher(teacherSessionToken,payload);
+  });
+  function enterApp(name){document.body.classList.remove('auth-locked');gate.hidden=true;var inp=document.getElementById('inputChildName');if(inp&&name){inp.value=name;}var top=document.getElementById('topName');if(top&&name)top.textContent=name;}
+  // Restore the short-lived token only for server-validated actions. The server revalidates
+  // every write against AUTH_SESSIONS and AUTH_USERS; stored client state never bypasses auth.
+  var savedToken=sessionStorage.getItem('nusa_dev_session_token')||'';
+  if(savedToken && sessionStorage.getItem('nusa_dev_role')==='teacher'){
+    teacherSessionToken=savedToken;
+    document.getElementById('childAdminPanel').hidden=false;
+    loadTeacherChildList();
+  }
+})();
+</script>
+
+</body>
+</html>
