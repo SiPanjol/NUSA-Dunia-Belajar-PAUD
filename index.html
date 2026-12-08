@@ -414,6 +414,26 @@ body.auth-locked #welcomeBox, body.auth-locked .topbar, body.auth-locked .wrap, 
   <div id="childAdminStatus" role="status" aria-live="polite" style="font-size:12px;line-height:1.5;margin-top:10px"></div>
 </div>
 
+<section id="teacherDashboard" hidden style="min-height:100vh;background:#f4f7f5;color:#173b2b;font-family:inherit;padding:clamp(16px,3vw,32px)">
+  <div style="max-width:1180px;margin:0 auto">
+    <header style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:24px">
+      <div><div style="font-size:12px;font-weight:800;letter-spacing:1.4px;color:#0f5132">NUSA • DUNIA BELAJAR PAUD</div><h1 style="font-size:clamp(24px,4vw,34px);margin:7px 0">Dashboard Guru</h1><div id="teacherWelcome" style="color:#64748b">Pantau aktivitas dan perkembangan belajar siswa.</div></div>
+      <button id="btnTeacherLogout" type="button" style="border:1px solid #d5e2d8;background:#fff;border-radius:11px;padding:10px 14px;font-weight:700;cursor:pointer">Keluar</button>
+    </header>
+    <nav id="teacherDashTabs" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px">
+      <button data-tab="overview" class="td-tab active">Ringkasan</button><button data-tab="students" class="td-tab">Manajemen Siswa</button><button data-tab="logs" class="td-tab">Log Siswa</button><button data-tab="results" class="td-tab">Hasil Belajar</button>
+    </nav>
+    <div id="tdOverview" class="td-page"><div class="td-stats"><article><span>Siswa terdaftar</span><strong id="tdTotalStudents">—</strong></article><article><span>Siswa aktif</span><strong id="tdActiveStudents">—</strong></article><article><span>Aktivitas tercatat</span><strong id="tdActivities">—</strong></article><article><span>Modul selesai</span><strong id="tdCompleted">—</strong></article></div><div class="td-note"><strong>Ringkasan pembelajaran</strong><p>Data log dan hasil akan bertambah saat siswa membuka dan menyelesaikan modul menggunakan sesi login anak yang baru.</p></div></div>
+    <div id="tdStudents" class="td-page" hidden><div id="tdStudentsMount"></div></div>
+    <div id="tdLogs" class="td-page" hidden><div class="td-panel"><div class="td-panel-head"><div><h2>Log Aktivitas Siswa</h2><p>Aktivitas terbaru yang dicatat oleh aplikasi.</p></div><button id="btnReloadLogs" class="td-action">Muat ulang</button></div><div id="tdLogsList" class="td-table-wrap">Memuat log…</div></div></div>
+    <div id="tdResults" class="td-page" hidden><div class="td-panel"><div class="td-panel-head"><div><h2>Hasil Belajar Siswa</h2><p>Rekap modul selesai, skor, dan bintang.</p></div><button id="btnReloadResults" class="td-action">Muat ulang</button></div><div id="tdResultsList" class="td-table-wrap">Memuat hasil…</div></div></div>
+    <div id="tdStatus" role="status" style="margin-top:14px;font-size:13px;color:#64748b"></div>
+  </div>
+</section>
+<style>
+.td-tab{border:1px solid #dbe5dd;background:#fff;color:#345548;border-radius:11px;padding:10px 14px;font-weight:750;cursor:pointer}.td-tab.active{background:#0f5132;color:#fff;border-color:#0f5132}.td-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.td-stats article,.td-panel,.td-note{background:#fff;border:1px solid #e0e9e2;border-radius:16px;padding:18px;box-shadow:0 6px 22px #163d2710}.td-stats span{display:block;font-size:13px;color:#64748b}.td-stats strong{display:block;font-size:30px;margin-top:10px;color:#0f5132}.td-note{margin-top:16px}.td-note p,.td-panel-head p{color:#64748b;font-size:13px;margin:5px 0 0}.td-panel-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}.td-panel-head h2{margin:0;font-size:19px}.td-action{border:1px solid #dbe5dd;background:#f7faf8;border-radius:9px;padding:8px 12px;cursor:pointer;font-weight:700}.td-table-wrap{overflow:auto}.td-table{width:100%;border-collapse:collapse;font-size:13px}.td-table th,.td-table td{text-align:left;padding:11px 10px;border-bottom:1px solid #edf1ee;white-space:nowrap}.td-table th{background:#f7faf8;color:#53665b}.td-empty{padding:24px;text-align:center;color:#64748b;background:#f8faf9;border-radius:12px;font-size:13px}.td-management{position:static!important;right:auto!important;bottom:auto!important;width:100%!important;max-height:none!important;overflow:visible!important;box-shadow:none!important;margin:0!important}.td-management #btnCloseChildAdmin{display:none!important}.td-management #childManagementList{max-height:none}
+@media(max-width:720px){.td-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.td-stats article{padding:14px}.td-stats strong{font-size:25px}}
+</style>
 <div id="welcomeBox">
   <div class="welcome-card">
     <div style="font-size:56px;">🎒🌟</div>
@@ -519,6 +539,10 @@ body.auth-locked #welcomeBox, body.auth-locked .topbar, body.auth-locked .wrap, 
       case 'listChildProfilesForTeacher': data.sessionToken = args[0]; break;
       case 'updateChildProfileForTeacher': data.sessionToken = args[0]; data.profile = args[1]; break;
       case 'revokeAuthSession': data.sessionToken = args[0]; break;
+      case 'saveChildLearningEvent': data.childSessionToken = args[0]; data.event = args[1]; break;
+      case 'getTeacherDashboardSummary': data.sessionToken = args[0]; break;
+      case 'listTeacherStudentLogs': data.sessionToken = args[0]; data.limit = args[1]; break;
+      case 'listTeacherStudentResults': data.sessionToken = args[0]; data.limit = args[1]; break;
     }
     fetch(window.NUSA_DEV_API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:action,data:data})})
       .then(function(res){ if(!res.ok) throw new Error('HTTP '+res.status); return res.json(); })
@@ -527,6 +551,7 @@ body.auth-locked #welcomeBox, body.auth-locked .topbar, body.auth-locked .wrap, 
         var value = result;
         if(action === 'getAudioMp3') value = result && result.audio || '';
         else if(action === 'listActiveChildProfiles' || action === 'listChildProfilesForTeacher') value = result && result.profiles || [];
+        else if(action === 'listTeacherStudentLogs' || action === 'listTeacherStudentResults' || action === 'getTeacherDashboardSummary') { if(!result || !result.ok) throw new Error(result && result.message || 'Permintaan dashboard gagal.'); value = result; }
         if(typeof success === 'function') success(value);
       })
       .catch(function(err){ if(typeof failure === 'function') failure({message:err && err.message || 'API DEV tidak dapat dihubungi.'}); });
@@ -978,6 +1003,9 @@ body.auth-locked #welcomeBox, body.auth-locked .topbar, body.auth-locked .wrap, 
       putVal('paud2026_done', JSON.stringify(completed));
       refreshTop();
     }
+    // Persist each completion to the DEV backend for teacher reports, even if this browser
+    // already marked the module complete in its local progress cache.
+    try { var ct=sessionStorage.getItem('nusa_dev_child_token')||''; if(ct) google.script.run.saveChildLearningEvent(ct,{type:'MODULE_COMPLETED',moduleId:String(modNow.id||modNow.title),moduleTitle:modNow.title,score:100,stars:3}); } catch(e) {}
     var pv = document.getElementById('pbarVal');
     if (pv) pv.style.width = '100%';
     var dt = document.getElementById('doneText');
@@ -998,6 +1026,7 @@ body.auth-locked #welcomeBox, body.auth-locked .topbar, body.auth-locked .wrap, 
 
   function launchModule(m) {
     modNow = m;
+    try { var ct=sessionStorage.getItem('nusa_dev_child_token')||''; if(ct) google.script.run.saveChildLearningEvent(ct,{type:'MODULE_OPENED',moduleId:String(m.id||m.title),moduleTitle:m.title}); } catch(e) {}
     goView('viewStage', m.ico + ' ' + m.title, true);
     if (m.q) runQuiz(m, 0);
     else if (m.puzzle) runPuzzle(m, 0);
@@ -1585,8 +1614,8 @@ body.auth-locked #welcomeBox, body.auth-locked .topbar, body.auth-locked .wrap, 
   document.getElementById('btnBackTeacherLogin').addEventListener('click',function(){showTeacherReset(false);document.getElementById('teacherPanel').hidden=false;});
   document.getElementById('btnRequestTeacherOtp').addEventListener('click',function(){var b=this,u=document.getElementById('resetTeacherUser').value.trim();if(!u){msg('Masukkan username guru terlebih dahulu.');return;}b.disabled=true;b.textContent='Mengirim...';resetApi('requestTeacherPasswordReset',{username:u}).then(function(r){if(!r||!r.ok)throw new Error((r&&r.message)||'Permintaan OTP gagal.');document.getElementById('teacherOtpFields').hidden=false;msg(r.message||'Jika akun terdaftar dan memiliki email pemulihan, OTP akan dikirim.');}).catch(function(e){msg(e.message||'Permintaan OTP belum berhasil.');}).finally(function(){b.disabled=false;b.textContent='Kirim Ulang Kode OTP ke Email';});});
   document.getElementById('btnConfirmTeacherReset').addEventListener('click',function(){var b=this,u=document.getElementById('resetTeacherUser').value.trim(),otp=document.getElementById('resetTeacherOtp').value.trim(),p1=document.getElementById('resetTeacherNewPass').value,p2=document.getElementById('resetTeacherConfirmPass').value;if(!u||!/^[0-9]{6}$/.test(otp)){msg('Masukkan username dan OTP 6 angka yang valid.');return;}if(p1.length<10){msg('Password baru minimal 10 karakter.');return;}if(p1!==p2){msg('Konfirmasi password belum sama.');return;}b.disabled=true;b.textContent='Menyimpan...';resetApi('resetTeacherPasswordWithOtp',{username:u,otp:otp,newPassword:p1}).then(function(r){if(!r||!r.ok)throw new Error((r&&r.message)||'Reset password gagal.');msg(r.message||'Password berhasil diperbarui.');document.getElementById('teacherOtpFields').hidden=true;document.getElementById('teacherResetPanel').hidden=true;document.getElementById('teacherPanel').hidden=false;document.getElementById('authTeacherUser').value=u;document.getElementById('authTeacherPass').value='';}).catch(function(e){msg(e.message||'Reset password belum berhasil.');}).finally(function(){b.disabled=false;b.textContent='Simpan Password Baru';});});
-  document.getElementById('btnTeacherLogin').addEventListener('click',function(){var b=this,u=document.getElementById('authTeacherUser').value.trim(),p=document.getElementById('authTeacherPass').value;if(!u||!p){msg('Isi username dan password terlebih dahulu.');return;}if(!(window.google&&google.script&&google.script.run)){msg('Backend autentikasi DEV belum terhubung.');return;}busy(b,true);google.script.run.withSuccessHandler(function(r){busy(b,false);if(!r||!r.ok){msg((r&&r.message)||'Login gagal.');return;}teacherSessionToken=r.sessionToken||'';if(!teacherSessionToken){msg('Login berhasil tetapi token sesi tidak diterima. Pastikan Kode.gs R4 terpasang dan web app DEV sudah diperbarui.');return;}sessionStorage.setItem('nusa_dev_session_token',teacherSessionToken);sessionStorage.setItem('nusa_dev_role','teacher');sessionStorage.setItem('nusa_dev_name',r.displayName||u);enterApp(r.displayName||u);document.getElementById('childAdminPanel').hidden=false;loadTeacherChildList();}).withFailureHandler(function(){busy(b,false);msg('Login gagal diproses oleh server DEV.');}).loginTeacher(u,p);});
-  document.getElementById('btnChildLogin').addEventListener('click',function(){var b=this,id=document.getElementById('authChildSelect').value,pin=document.getElementById('authChildPin').value;if(!id||!pin){msg('Pilih profil dan masukkan PIN.');return;}if(!(window.google&&google.script&&google.script.run)){msg('Backend autentikasi DEV belum terhubung.');return;}busy(b,true);google.script.run.withSuccessHandler(function(r){busy(b,false);if(!r||!r.ok){msg((r&&r.message)||'PIN tidak cocok.');return;}sessionStorage.setItem('nusa_dev_role','child');sessionStorage.setItem('nusa_dev_name',r.displayName||'Adik Pintar');sessionStorage.setItem('nusa_dev_child_age',String(Number(r.age)||4));enterApp(r.displayName||'Adik Pintar');if(typeof window.nusaOpenAgeModules==='function'){window.nusaOpenAgeModules(Number(r.age)||4);}else{msg('Login berhasil, tetapi modul sesuai usia belum dapat dibuka. Muat ulang aplikasi DEV.');}}).withFailureHandler(function(){busy(b,false);msg('Login gagal diproses oleh server DEV.');}).loginChildWithPin(id,pin);});
+  document.getElementById('btnTeacherLogin').addEventListener('click',function(){var b=this,u=document.getElementById('authTeacherUser').value.trim(),p=document.getElementById('authTeacherPass').value;if(!u||!p){msg('Isi username dan password terlebih dahulu.');return;}if(!(window.google&&google.script&&google.script.run)){msg('Backend autentikasi DEV belum terhubung.');return;}busy(b,true);google.script.run.withSuccessHandler(function(r){busy(b,false);if(!r||!r.ok){msg((r&&r.message)||'Login gagal.');return;}teacherSessionToken=r.sessionToken||'';if(!teacherSessionToken){msg('Login berhasil tetapi token sesi tidak diterima. Pastikan Kode.gs R4 terpasang dan web app DEV sudah diperbarui.');return;}sessionStorage.setItem('nusa_dev_session_token',teacherSessionToken);sessionStorage.setItem('nusa_dev_role','teacher');sessionStorage.setItem('nusa_dev_name',r.displayName||u);showTeacherDashboard(r.displayName||u);}).withFailureHandler(function(){busy(b,false);msg('Login gagal diproses oleh server DEV.');}).loginTeacher(u,p);});
+  document.getElementById('btnChildLogin').addEventListener('click',function(){var b=this,id=document.getElementById('authChildSelect').value,pin=document.getElementById('authChildPin').value;if(!id||!pin){msg('Pilih profil dan masukkan PIN.');return;}if(!(window.google&&google.script&&google.script.run)){msg('Backend autentikasi DEV belum terhubung.');return;}busy(b,true);google.script.run.withSuccessHandler(function(r){busy(b,false);if(!r||!r.ok){msg((r&&r.message)||'PIN tidak cocok.');return;}sessionStorage.setItem('nusa_dev_role','child');sessionStorage.setItem('nusa_dev_name',r.displayName||'Adik Pintar');sessionStorage.setItem('nusa_dev_child_id',r.childId||id);sessionStorage.setItem('nusa_dev_child_token',r.sessionToken||'');sessionStorage.setItem('nusa_dev_child_age',String(Number(r.age)||4));showAppForChild();document.getElementById('childAdminPanel').hidden=true;enterApp(r.displayName||'Adik Pintar');if(typeof window.nusaOpenAgeModules==='function'){window.nusaOpenAgeModules(Number(r.age)||4);}else{msg('Login berhasil, tetapi modul sesuai usia belum dapat dibuka. Muat ulang aplikasi DEV.');}}).withFailureHandler(function(){busy(b,false);msg('Login gagal diproses oleh server DEV.');}).loginChildWithPin(id,pin);});
   document.getElementById('btnCloseChildAdmin').addEventListener('click',function(){document.getElementById('childAdminPanel').hidden=true;});
   var childRows=[];
   function setAdminStatus(message,ok){var el=document.getElementById('childAdminStatus');el.style.color=ok?'#137547':'#b42318';el.textContent=message||'';}
@@ -1603,6 +1632,24 @@ body.auth-locked #welcomeBox, body.auth-locked .topbar, body.auth-locked .wrap, 
     var runner=google.script.run.withSuccessHandler(function(r){b.disabled=false;if(!r||!r.ok){b.textContent=editingId?'Simpan perubahan':'Tambah siswa';setAdminStatus('Data belum tersimpan.',false);return;}document.getElementById('newChildPin').value='';setAdminStatus(r.message+(r.childId?' ID: '+r.childId:''),true);resetChildForm();loadTeacherChildList();profilesLoaded=false;}).withFailureHandler(function(e){b.disabled=false;b.textContent=editingId?'Simpan perubahan':'Tambah siswa';setAdminStatus((e&&e.message)||'Gagal menyimpan data siswa. Periksa database DEV.',false);});
     if(editingId)runner.updateChildProfileForTeacher(teacherSessionToken,payload);else runner.addChildProfileForTeacher(teacherSessionToken,payload);
   });
+  function showTeacherDashboard(name){
+    document.getElementById('authGate').hidden=true; document.getElementById('teacherDashboard').hidden=false;
+    document.getElementById('welcomeBox').hidden=true; document.querySelector('.topbar').hidden=true; document.querySelector('.wrap').hidden=true;
+    document.getElementById('teacherWelcome').textContent='Selamat datang, '+name+'. Kelola siswa dan pantau hasil belajar di sini.';
+    var admin=document.getElementById('childAdminPanel'); admin.classList.add('td-management'); admin.hidden=false; document.getElementById('tdStudentsMount').appendChild(admin);
+    loadTeacherChildList(); loadTeacherSummary();
+  }
+  function showAppForChild(){document.getElementById('teacherDashboard').hidden=true;document.getElementById('welcomeBox').hidden=false;document.querySelector('.topbar').hidden=false;document.querySelector('.wrap').hidden=false;}
+  function dashTab(name){document.querySelectorAll('.td-page').forEach(function(p){p.hidden=true;});var id={overview:'tdOverview',students:'tdStudents',logs:'tdLogs',results:'tdResults'}[name];if(id)document.getElementById(id).hidden=false;document.querySelectorAll('.td-tab').forEach(function(b){b.classList.toggle('active',b.dataset.tab===name);});if(name==='logs')loadTeacherLogs();if(name==='results')loadTeacherResults();if(name==='students')loadTeacherChildList();}
+  document.querySelectorAll('.td-tab').forEach(function(b){b.addEventListener('click',function(){dashTab(b.dataset.tab);});});
+  function dashCall(method,args,success){var runner=google.script.run.withSuccessHandler(success).withFailureHandler(function(e){document.getElementById('tdStatus').textContent=(e&&e.message)||'Data dashboard gagal dimuat.';});runner[method].apply(runner,args);}
+  function loadTeacherSummary(){dashCall('getTeacherDashboardSummary',[teacherSessionToken],function(r){document.getElementById('tdTotalStudents').textContent=r.totalStudents||0;document.getElementById('tdActiveStudents').textContent=r.activeStudents||0;document.getElementById('tdActivities').textContent=r.activities||0;document.getElementById('tdCompleted').textContent=r.completedModules||0;});}
+  function dateText(v){try{return new Date(v).toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'});}catch(e){return String(v||'-');}}
+  function loadTeacherLogs(){var box=document.getElementById('tdLogsList');box.textContent='Memuat log…';dashCall('listTeacherStudentLogs',[teacherSessionToken,100],function(r){var rows=r.logs||[];if(!rows.length){box.innerHTML='<div class="td-empty">Belum ada aktivitas siswa yang tercatat. Aktivitas akan muncul setelah anak login dan membuka modul.</div>';return;}box.innerHTML='<table class="td-table"><thead><tr><th>Waktu</th><th>Nama siswa</th><th>Aktivitas</th><th>Modul</th><th>Detail</th></tr></thead><tbody>'+rows.map(function(x){return '<tr><td>'+escapeHtml(dateText(x.timestamp))+'</td><td>'+escapeHtml(x.studentName)+'</td><td>'+escapeHtml(x.event==='MODULE_COMPLETED'?'Modul selesai':x.event==='MODULE_OPENED'?'Modul dibuka':x.event)+'</td><td>'+escapeHtml(x.moduleTitle||'-')+'</td><td>'+escapeHtml(x.details||'-')+'</td></tr>';}).join('')+'</tbody></table>';});}
+  function loadTeacherResults(){var box=document.getElementById('tdResultsList');box.textContent='Memuat hasil…';dashCall('listTeacherStudentResults',[teacherSessionToken,100],function(r){var rows=r.results||[];if(!rows.length){box.innerHTML='<div class="td-empty">Belum ada hasil belajar yang tercatat. Hasil muncul setelah siswa menyelesaikan modul dengan login anak.</div>';return;}box.innerHTML='<table class="td-table"><thead><tr><th>Waktu</th><th>Nama siswa</th><th>Usia</th><th>Modul</th><th>Penyelesaian</th><th>Bintang</th><th>Status</th></tr></thead><tbody>'+rows.map(function(x){return '<tr><td>'+escapeHtml(dateText(x.timestamp))+'</td><td>'+escapeHtml(x.studentName)+'</td><td>'+escapeHtml(x.age)+' tahun</td><td>'+escapeHtml(x.moduleTitle)+'</td><td>'+escapeHtml(x.score)+'%</td><td>'+('⭐'.repeat(Math.max(0,Math.min(3,x.stars))))+'</td><td>'+escapeHtml(x.status)+'</td></tr>';}).join('')+'</tbody></table>';});}
+  function escapeHtml(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  document.getElementById('btnReloadLogs').addEventListener('click',loadTeacherLogs);document.getElementById('btnReloadResults').addEventListener('click',loadTeacherResults);
+  document.getElementById('btnTeacherLogout').addEventListener('click',function(){var t=teacherSessionToken;try{google.script.run.revokeAuthSession(t);}catch(e){}['nusa_dev_session_token','nusa_dev_role','nusa_dev_name'].forEach(function(k){sessionStorage.removeItem(k);});teacherSessionToken='';document.getElementById('teacherDashboard').hidden=true;document.getElementById('childAdminPanel').hidden=true;document.getElementById('authGate').hidden=false;document.body.classList.add('auth-locked');document.getElementById('teacherPanel').hidden=false;document.getElementById('teacherResetPanel').hidden=true;});
   function enterApp(name){document.body.classList.remove('auth-locked');gate.hidden=true;var inp=document.getElementById('inputChildName');if(inp&&name){inp.value=name;}var top=document.getElementById('topName');if(top&&name)top.textContent=name;}
   // Restore the short-lived token only for server-validated actions. The server revalidates
   // every write against AUTH_SESSIONS and AUTH_USERS; stored client state never bypasses auth.
@@ -1616,11 +1663,7 @@ body.auth-locked #welcomeBox, body.auth-locked .topbar, body.auth-locked .wrap, 
     google.script.run
       .withSuccessHandler(function(rows){
         // listChildProfilesForTeacher validates the session server-side.
-        enterApp(savedName);
-        document.getElementById('childAdminPanel').hidden=false;
-        var box=document.getElementById('childManagementList');
-        if(box) box.textContent='Sesi dipulihkan. Memuat daftar siswa...';
-        loadTeacherChildList();
+        showTeacherDashboard(savedName);
       })
       .withFailureHandler(function(){
         sessionStorage.removeItem('nusa_dev_session_token');
@@ -1638,6 +1681,10 @@ body.auth-locked #welcomeBox, body.auth-locked .topbar, body.auth-locked .wrap, 
     sessionStorage.removeItem('nusa_dev_role');
     sessionStorage.removeItem('nusa_dev_name');
     sessionStorage.removeItem('nusa_dev_child_age');
+    sessionStorage.removeItem('nusa_dev_child_id');
+    sessionStorage.removeItem('nusa_dev_child_token');
+    sessionStorage.removeItem('nusa_dev_child_id');
+    sessionStorage.removeItem('nusa_dev_child_token');
   }
 })();
 
