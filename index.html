@@ -438,6 +438,80 @@ body.auth-locked #welcomeBox, body.auth-locked .topbar, body.auth-locked .wrap, 
 <style>
 .td-tab{border:1px solid #dbe5dd;background:#fff;color:#345548;border-radius:11px;padding:10px 14px;font-weight:750;cursor:pointer}.td-tab.active{background:#0f5132;color:#fff;border-color:#0f5132}.td-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.td-stats article,.td-panel,.td-note{background:#fff;border:1px solid #e0e9e2;border-radius:16px;padding:18px;box-shadow:0 6px 22px #163d2710}.td-stats span{display:block;font-size:13px;color:#64748b}.td-stats strong{display:block;font-size:30px;margin-top:10px;color:#0f5132}.td-note{margin-top:16px}.td-note p,.td-panel-head p{color:#64748b;font-size:13px;margin:5px 0 0}.td-panel-head{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}.td-panel-head h2{margin:0;font-size:19px}.td-action{border:1px solid #dbe5dd;background:#f7faf8;border-radius:9px;padding:8px 12px;cursor:pointer;font-weight:700}.td-table-wrap{overflow:auto}.td-table{width:100%;border-collapse:collapse;font-size:13px}.td-table th,.td-table td{text-align:left;padding:11px 10px;border-bottom:1px solid #edf1ee;white-space:nowrap}.td-table th{background:#f7faf8;color:#53665b}.td-empty{padding:24px;text-align:center;color:#64748b;background:#f8faf9;border-radius:12px;font-size:13px}.td-management{position:static!important;right:auto!important;bottom:auto!important;width:100%!important;max-height:none!important;overflow:visible!important;box-shadow:none!important;margin:0!important}.td-management #btnCloseChildAdmin{display:none!important}.td-management #childManagementList{max-height:none}
 @media(max-width:720px){.td-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.td-stats article{padding:14px}.td-stats strong{font-size:25px}}
+
+/* R6.1 MOBILE POLISH — transparent logo and seamless green login on phones */
+.nusa-logo-auth{
+  background:transparent !important;
+  padding:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+}
+@media (max-width:700px){
+  html,body{min-height:100%;background:#0f5132 !important}
+  #authGate{
+    position:fixed; inset:0; overflow-y:auto; overscroll-behavior:contain;
+    padding:0 !important; display:block !important;
+    background:linear-gradient(155deg,#0f5132 0%,#124b32 55%,#173f2e 100%) !important;
+    color:#fff !important;
+  }
+  .auth-shell{
+    display:flex !important; flex-direction:column !important;
+    width:100% !important; min-height:100%; margin:0 !important;
+    border:0 !important; border-radius:0 !important; overflow:visible !important;
+    background:transparent !important; box-shadow:none !important;
+  }
+  .auth-brand{
+    display:flex !important; min-height:0 !important; flex:0 0 auto;
+    padding:30px 24px 22px !important;
+    border-radius:0 !important;
+    background:transparent !important; color:#fff !important;
+  }
+  .auth-mark{justify-content:center;width:100%}
+  .nusa-logo-auth{
+    width:min(72vw,280px) !important; max-height:160px !important;
+    object-fit:contain !important;
+  }
+  .auth-brand h1{
+    color:#fff !important; font-size:clamp(25px,7vw,32px) !important;
+    line-height:1.17 !important; margin:24px 0 10px !important;
+    letter-spacing:-.5px;
+  }
+  .auth-brand p{color:#e1efe6 !important;font-size:14px !important;line-height:1.65 !important}
+  .auth-illustration{font-size:42px !important;margin:14px 0 8px !important}
+  .auth-form-wrap{
+    flex:1 0 auto !important; padding:24px 24px 34px !important;
+    background:transparent !important; color:#fff !important;
+    border:0 !important; border-radius:0 !important; box-shadow:none !important;
+  }
+  .auth-tabs{
+    background:rgba(255,255,255,.13) !important;
+    border:1px solid rgba(255,255,255,.15) !important;
+    border-radius:16px !important; padding:5px !important; margin-bottom:28px !important;
+  }
+  .auth-tab{color:#e3eee7 !important;border-radius:12px !important;padding:13px 8px !important}
+  .auth-tab.active{background:#fdf8f0 !important;color:#0f5132 !important;box-shadow:0 3px 12px #001c1020 !important}
+  .auth-form-wrap h2{color:#fff !important;font-size:27px !important;margin-bottom:8px !important}
+  .auth-help{color:#d5e5db !important;font-size:14px !important;line-height:1.6 !important;margin-bottom:22px !important}
+  .auth-field{color:#eaf3ed !important;font-size:13px !important}
+  .auth-field input,.auth-field select{
+    background:rgba(255,255,255,.97) !important;color:#183b2a !important;
+    border:1px solid rgba(255,255,255,.65) !important;border-radius:13px !important;
+    min-height:48px !important;font-size:16px !important;
+  }
+  .auth-submit{
+    min-height:50px !important;background:#f7e3b0 !important;color:#0f5132 !important;
+    border-radius:14px !important;font-size:16px !important;
+    box-shadow:0 4px 0 #c99a2b !important;
+  }
+  .auth-foot{color:#c8dbcf !important}
+  .auth-status{color:#ffd7d3 !important}
+}
+@media (max-width:380px){
+  .auth-brand{padding:24px 18px 18px !important}
+  .auth-form-wrap{padding:20px 18px 30px !important}
+  .nusa-logo-auth{width:min(68vw,240px) !important}
+}
+
 </style>
 <div id="welcomeBox">
   <div class="welcome-card">
@@ -1544,8 +1618,15 @@ body.auth-locked #welcomeBox, body.auth-locked .topbar, body.auth-locked .wrap, 
     putVal('paud2026_name', childName);
     refreshTop();
     var wb = document.getElementById('welcomeBox');
-    if (wb) wb.style.display = 'none';
+    if (wb) { wb.hidden = true; wb.style.display = 'none'; }
     tone(true);
+    var childRole = false;
+    try { childRole = sessionStorage.getItem('nusa_dev_role') === 'child'; } catch (_) {}
+    if (childRole) {
+      var assignedAge = Number(sessionStorage.getItem('nusa_dev_child_age')) || 4;
+      if (typeof window.nusaOpenAgeModules === 'function') window.nusaOpenAgeModules(assignedAge);
+      return;
+    }
     say('Halo ' + callName() + '! Pilih usia 4, 5, atau 6 tahun untuk mulai belajar!', null, false, null);
   });
 
@@ -1598,9 +1679,18 @@ body.auth-locked #welcomeBox, body.auth-locked .topbar, body.auth-locked .wrap, 
 
   // Public bridge for the authentication layer: open modules matching the
   // authenticated child's age without exposing the private showAge function.
+  window.nusaSetChildIdentity = function(name) {
+    childName = String(name || '').trim() || 'Adik Pintar';
+    var inp = document.getElementById('inputChildName');
+    if (inp) inp.value = childName;
+    refreshTop();
+  };
   window.nusaOpenAgeModules = function(age) {
     var n = Number(age);
     if ([4, 5, 6].indexOf(n) === -1) n = 4;
+    ageNow = n;
+    var welcome = document.getElementById('welcomeBox');
+    if (welcome) { welcome.hidden = true; welcome.style.display = 'none'; }
     showAge(n);
   };
 })();
@@ -1624,7 +1714,7 @@ body.auth-locked #welcomeBox, body.auth-locked .topbar, body.auth-locked .wrap, 
   document.getElementById('btnRequestTeacherOtp').addEventListener('click',function(){var b=this,u=document.getElementById('resetTeacherUser').value.trim();if(!u){msg('Masukkan username guru terlebih dahulu.');return;}b.disabled=true;b.textContent='Mengirim...';resetApi('requestTeacherPasswordReset',{username:u}).then(function(r){if(!r||!r.ok)throw new Error((r&&r.message)||'Permintaan OTP gagal.');document.getElementById('teacherOtpFields').hidden=false;msg(r.message||'Jika akun terdaftar dan memiliki email pemulihan, OTP akan dikirim.');}).catch(function(e){msg(e.message||'Permintaan OTP belum berhasil.');}).finally(function(){b.disabled=false;b.textContent='Kirim Ulang Kode OTP ke Email';});});
   document.getElementById('btnConfirmTeacherReset').addEventListener('click',function(){var b=this,u=document.getElementById('resetTeacherUser').value.trim(),otp=document.getElementById('resetTeacherOtp').value.trim(),p1=document.getElementById('resetTeacherNewPass').value,p2=document.getElementById('resetTeacherConfirmPass').value;if(!u||!/^[0-9]{6}$/.test(otp)){msg('Masukkan username dan OTP 6 angka yang valid.');return;}if(p1.length<10){msg('Password baru minimal 10 karakter.');return;}if(p1!==p2){msg('Konfirmasi password belum sama.');return;}b.disabled=true;b.textContent='Menyimpan...';resetApi('resetTeacherPasswordWithOtp',{username:u,otp:otp,newPassword:p1}).then(function(r){if(!r||!r.ok)throw new Error((r&&r.message)||'Reset password gagal.');msg(r.message||'Password berhasil diperbarui.');document.getElementById('teacherOtpFields').hidden=true;document.getElementById('teacherResetPanel').hidden=true;document.getElementById('teacherPanel').hidden=false;document.getElementById('authTeacherUser').value=u;document.getElementById('authTeacherPass').value='';}).catch(function(e){msg(e.message||'Reset password belum berhasil.');}).finally(function(){b.disabled=false;b.textContent='Simpan Password Baru';});});
   document.getElementById('btnTeacherLogin').addEventListener('click',function(){var b=this,u=document.getElementById('authTeacherUser').value.trim(),p=document.getElementById('authTeacherPass').value;if(!u||!p){msg('Isi username dan password terlebih dahulu.');return;}if(!(window.google&&google.script&&google.script.run)){msg('Backend autentikasi DEV belum terhubung.');return;}busy(b,true);google.script.run.withSuccessHandler(function(r){busy(b,false);if(!r||!r.ok){msg((r&&r.message)||'Login gagal.');return;}teacherSessionToken=r.sessionToken||'';if(!teacherSessionToken){msg('Login berhasil tetapi token sesi tidak diterima. Pastikan Kode.gs R4 terpasang dan web app DEV sudah diperbarui.');return;}sessionStorage.setItem('nusa_dev_session_token',teacherSessionToken);sessionStorage.setItem('nusa_dev_role',r.role||'teacher');sessionStorage.setItem('nusa_dev_name',r.displayName||u);showTeacherDashboard(r.displayName||u,r.role||'teacher');}).withFailureHandler(function(){busy(b,false);msg('Login gagal diproses oleh server DEV.');}).loginTeacher(u,p);});
-  document.getElementById('btnChildLogin').addEventListener('click',function(){var b=this,u=document.getElementById('authChildUsername').value.trim().toLowerCase(),pin=document.getElementById('authChildPin').value;if(!u||!/^[0-9]{6}$/.test(pin)){msg('Masukkan username dan PIN tepat 6 angka.');return;}if(!(window.google&&google.script&&google.script.run)){msg('Backend autentikasi DEV belum terhubung.');return;}busy(b,true);google.script.run.withSuccessHandler(function(r){busy(b,false);if(!r||!r.ok){msg((r&&r.message)||'Username atau PIN tidak cocok.');return;}sessionStorage.setItem('nusa_dev_role','child');sessionStorage.setItem('nusa_dev_name',r.displayName||'Adik Pintar');sessionStorage.setItem('nusa_dev_child_id',r.childId||'');sessionStorage.setItem('nusa_dev_child_token',r.sessionToken||'');sessionStorage.setItem('nusa_dev_child_age',String(Number(r.age)||4));document.getElementById('authChildPin').value='';showAppForChild();document.getElementById('childAdminPanel').hidden=true;enterApp(r.displayName||'Adik Pintar');if(typeof window.nusaOpenAgeModules==='function'){window.nusaOpenAgeModules(Number(r.age)||4);}else{msg('Login berhasil, tetapi modul sesuai usia belum dapat dibuka. Muat ulang aplikasi DEV.');}}).withFailureHandler(function(){busy(b,false);msg('Login gagal diproses oleh server DEV.');}).loginChildWithPin(u,pin);});
+  document.getElementById('btnChildLogin').addEventListener('click',function(){var b=this,u=document.getElementById('authChildUsername').value.trim().toLowerCase(),pin=document.getElementById('authChildPin').value;if(!u||!/^[0-9]{6}$/.test(pin)){msg('Masukkan username dan PIN tepat 6 angka.');return;}if(!(window.google&&google.script&&google.script.run)){msg('Backend autentikasi DEV belum terhubung.');return;}busy(b,true);google.script.run.withSuccessHandler(function(r){busy(b,false);if(!r||!r.ok){msg((r&&r.message)||'Username atau PIN tidak cocok.');return;}sessionStorage.setItem('nusa_dev_role','child');sessionStorage.setItem('nusa_dev_name',r.displayName||'Adik Pintar');sessionStorage.setItem('nusa_dev_child_id',r.childId||'');sessionStorage.setItem('nusa_dev_child_token',r.sessionToken||'');sessionStorage.setItem('nusa_dev_child_age',String(Number(r.age)||4));document.getElementById('authChildPin').value='';showAppForChild();document.getElementById('childAdminPanel').hidden=true;if(typeof window.nusaSetChildIdentity==='function'){window.nusaSetChildIdentity(r.displayName||'Adik Pintar');}enterApp(r.displayName||'Adik Pintar');if(typeof window.nusaOpenAgeModules==='function'){window.nusaOpenAgeModules(Number(r.age)||4);}else{msg('Login berhasil, tetapi modul sesuai usia belum dapat dibuka. Muat ulang aplikasi DEV.');}}).withFailureHandler(function(){busy(b,false);msg('Login gagal diproses oleh server DEV.');}).loginChildWithPin(u,pin);});
   document.getElementById('btnCloseChildAdmin').addEventListener('click',function(){document.getElementById('childAdminPanel').hidden=true;});
   var childRows=[];
   function setAdminStatus(message,ok){var el=document.getElementById('childAdminStatus');el.style.color=ok?'#137547':'#b42318';el.textContent=message||'';}
@@ -1650,7 +1740,7 @@ body.auth-locked #welcomeBox, body.auth-locked .topbar, body.auth-locked .wrap, 
     var admin=document.getElementById('childAdminPanel'); admin.classList.add('td-management'); admin.hidden=false; document.getElementById('tdStudentsMount').appendChild(admin);
     loadTeacherChildList(); loadTeacherSummary();
   }
-  function showAppForChild(){document.getElementById('teacherDashboard').hidden=true;document.getElementById('welcomeBox').hidden=false;document.querySelector('.topbar').hidden=false;document.querySelector('.wrap').hidden=false;}
+  function showAppForChild(){document.getElementById('teacherDashboard').hidden=true;var welcome=document.getElementById('welcomeBox');if(welcome){welcome.hidden=true;welcome.style.display='none';}document.querySelector('.topbar').hidden=false;document.querySelector('.wrap').hidden=false;}
   function dashTab(name){if(name==='teachers'&&sessionStorage.getItem('nusa_dev_role')!=='admin'){document.getElementById('tdStatus').textContent='Akses ditolak. Menu ini hanya untuk admin.';return;}document.querySelectorAll('.td-page').forEach(function(p){p.hidden=true;});var id={overview:'tdOverview',students:'tdStudents',logs:'tdLogs',results:'tdResults',teachers:'tdTeachers'}[name];if(id)document.getElementById(id).hidden=false;document.querySelectorAll('.td-tab').forEach(function(b){b.classList.toggle('active',b.dataset.tab===name);});if(name==='logs')loadTeacherLogs();if(name==='results')loadTeacherResults();if(name==='students')loadTeacherChildList();if(name==='teachers')loadAdminTeachers();}
   document.querySelectorAll('.td-tab').forEach(function(b){b.addEventListener('click',function(){dashTab(b.dataset.tab);});});
   function dashCall(method,args,success){var runner=google.script.run.withSuccessHandler(success).withFailureHandler(function(e){document.getElementById('tdStatus').textContent=(e&&e.message)||'Data dashboard gagal dimuat.';});runner[method].apply(runner,args);}
@@ -1695,14 +1785,11 @@ body.auth-locked #welcomeBox, body.auth-locked .topbar, body.auth-locked .wrap, 
       })
       .listChildProfilesForTeacher(savedToken);
   } else if(savedRole==='child') {
-    // Child login currently has no persistent server session token; do not bypass PIN auth.
-    sessionStorage.removeItem('nusa_dev_role');
-    sessionStorage.removeItem('nusa_dev_name');
-    sessionStorage.removeItem('nusa_dev_child_age');
-    sessionStorage.removeItem('nusa_dev_child_id');
-    sessionStorage.removeItem('nusa_dev_child_token');
-    sessionStorage.removeItem('nusa_dev_child_id');
-    sessionStorage.removeItem('nusa_dev_child_token');
+    // Security requirement: a page reload must require username + PIN again.
+    // Child identity and token are never restored from browser storage.
+    ['nusa_dev_role','nusa_dev_name','nusa_dev_child_age','nusa_dev_child_id','nusa_dev_child_token'].forEach(function(k){sessionStorage.removeItem(k);});
+    document.getElementById('authGate').hidden=false;
+    document.body.classList.add('auth-locked');
   }
 })();
 
