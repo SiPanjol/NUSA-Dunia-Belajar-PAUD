@@ -385,6 +385,32 @@ body.auth-locked #welcomeBox, body.auth-locked .topbar, body.auth-locked .wrap, 
     *,*::before,*::after { transition:none !important; animation:none !important; scroll-behavior:auto !important; }
   }
 </style>
+
+<!-- R6.4 HARD OVERRIDE: force compact top-left NUSA logo on mobile; supersedes older CSS -->
+<style id="nusa-r64-compact-logo-fix">
+@media screen and (max-width: 700px) {
+  #authGate .auth-shell .auth-brand { padding: 14px 16px 12px !important; }
+  #authGate .auth-shell .auth-brand .auth-mark {
+    display:flex !important; justify-content:flex-start !important; align-items:flex-start !important;
+    width:100% !important; min-height:0 !important; margin:0 !important; padding:0 !important;
+  }
+  #authGate .auth-shell .auth-brand .auth-mark img.nusa-logo-auth {
+    display:block !important; width:54px !important; min-width:54px !important; max-width:54px !important;
+    height:auto !important; max-height:36px !important; padding:0 !important; margin:0 !important;
+    object-fit:contain !important; object-position:left top !important;
+    background:transparent !important; border:0 !important; border-radius:0 !important; box-shadow:none !important;
+    transform:none !important;
+  }
+  #authGate .auth-shell .auth-brand > div:first-child { width:100% !important; margin:0 !important; }
+  #authGate .auth-shell .auth-brand h1 { margin-top:14px !important; }
+}
+@media screen and (max-width:380px) {
+  #authGate .auth-shell .auth-brand .auth-mark img.nusa-logo-auth {
+    width:48px !important; min-width:48px !important; max-width:48px !important; max-height:32px !important;
+  }
+}
+</style>
+
 </head>
 <body class="auth-locked">
 <div id="authGate">
@@ -682,19 +708,24 @@ body.auth-locked #welcomeBox, body.auth-locked .topbar, body.auth-locked .wrap, 
   var childName = getVal('paud2026_name');
   var voiceMode = getVal('paud2026_vmode') || 'server';
   var completed = {};
+  var moduleResults = {};
+  var moduleMistakes = 0;
   try { completed = JSON.parse(getVal('paud2026_done') || '{}'); } catch (e) { completed = {}; }
+  try { moduleResults = JSON.parse(getVal('paud2026_results') || '{}'); } catch (e) { moduleResults = {}; }
 
   function callName() { return childName ? childName : 'Adik Pintar'; }
   function refreshTop() {
     var nEl = document.getElementById('topName');
     var sEl = document.getElementById('topStars');
     if (nEl) nEl.textContent = callName();
-    if (sEl) sEl.textContent = String(Object.keys(completed).length * 3);
+    var totalStars = Object.keys(moduleResults).reduce(function(sum, id) { return sum + Math.max(0, Math.min(3, Number(moduleResults[id].stars) || 0)); }, 0);
+    if (sEl) sEl.textContent = String(totalStars);
   }
   refreshTop();
 
   var audioCtx = null;
   function tone(good) {
+    if (!good && modNow) moduleMistakes++;
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
@@ -1041,13 +1072,15 @@ body.auth-locked #welcomeBox, body.auth-locked .topbar, body.auth-locked .wrap, 
       var isDone = !!completed[m.id];
       var card = document.createElement('div');
       card.className = 'mod-box' + (isDone ? ' done' : '');
+      var savedResult = moduleResults[m.id];
+      var starLabel = savedResult ? ('⭐'.repeat(Math.max(0, Math.min(3, Number(savedResult.stars) || 0)) ) + '☆'.repeat(3 - Math.max(0, Math.min(3, Number(savedResult.stars) || 0)))) : (isDone ? 'Selesai · nilai lama belum tercatat' : '☆☆☆');
       card.innerHTML =
         '<span class="mod-badge">Modul ' + m.n + '</span>' +
         '<span class="mod-kind">' + m.kind + '</span>' +
         '<span class="mod-ico">' + m.ico + '</span>' +
         '<div class="mod-name">' + m.title + '</div>' +
         '<div class="mod-meta">' + m.meta + '</div>' +
-        '<div class="mod-star">' + (isDone ? '⭐⭐⭐' : '☆☆☆') + '</div>';
+        '<div class="mod-star">' + starLabel + '</div>';
       card.addEventListener('click', function() { launchModule(m); });
       holder.appendChild(card);
     });
@@ -1082,6 +1115,27 @@ body.auth-locked #welcomeBox, body.auth-locked .topbar, body.auth-locked .wrap, 
     if (pn) pn.textContent = (Math.min(step + 1, total)) + ' / ' + total;
   }
 
+  function moduleTaskCount(m) {
+    if (!m) return 1;
+    if (m.q) return Math.max(1, m.q.length);
+    if (m.puzzle) return Math.max(1, m.puzzle.reduce(function(n, r) { return n + ((r.items || []).length); }, 0));
+    if (m.count) return Math.max(1, m.count.reduce(function(n, r) { return n + (Number(r.target) || 1); }, 0));
+    if (m.mem) return Math.max(1, m.mem.reduce(function(n, r) { return n + ((r.pairs || []).length); }, 0));
+    if (m.sort) return Math.max(1, m.sort.reduce(function(n, r) { return n + ((r.items || []).length); }, 0));
+    if (m.pattern) return Math.max(1, m.pattern.length);
+    if (m.syl) return Math.max(1, m.syl.reduce(function(n, r) { return n + ((r.syls || []).length); }, 0));
+    if (m.maze) return Math.max(1, m.maze.length);
+    return 1;
+  }
+
+  function calculateModuleResult(m) {
+    var tasks = moduleTaskCount(m);
+    var mistakes = Math.max(0, Number(moduleMistakes) || 0);
+    var score = Math.max(0, Math.min(100, Math.round(100 - (mistakes / tasks * 100))));
+    var stars = mistakes === 0 ? 3 : (score >= 70 ? 2 : (score >= 40 ? 1 : 0));
+    return { score: score, stars: stars, mistakes: mistakes, tasks: tasks };
+  }
+
   function completeModule() {
     clearTimeout(nextStepTimer);
     stopMicCompletely();
@@ -1091,13 +1145,16 @@ body.auth-locked #welcomeBox, body.auth-locked .topbar, body.auth-locked .wrap, 
       putVal('paud2026_done', JSON.stringify(completed));
       refreshTop();
     }
-    // Persist each completion to the DEV backend for teacher reports, even if this browser
-    // already marked the module complete in its local progress cache.
-    try { var ct=sessionStorage.getItem('nusa_dev_child_token')||''; if(ct) google.script.run.saveChildLearningEvent(ct,{type:'MODULE_COMPLETED',moduleId:String(modNow.id||modNow.title),moduleTitle:modNow.title,score:100,stars:3}); } catch(e) {}
+    // Nilai dihitung dari kesalahan selama modul ini, bukan selalu 100/3 bintang.
+    var result = calculateModuleResult(modNow);
+    moduleResults[modNow.id] = { score: result.score, stars: result.stars, mistakes: result.mistakes, tasks: result.tasks };
+    putVal('paud2026_results', JSON.stringify(moduleResults));
+    refreshTop();
+    try { var ct=sessionStorage.getItem('nusa_dev_child_token')||''; if(ct) google.script.run.saveChildLearningEvent(ct,{type:'MODULE_COMPLETED',moduleId:String(modNow.id||modNow.title),moduleTitle:modNow.title,score:result.score,stars:result.stars}); } catch(e) {}
     var pv = document.getElementById('pbarVal');
     if (pv) pv.style.width = '100%';
     var dt = document.getElementById('doneText');
-    if (dt) dt.textContent = 'Hebat sekali ' + callName() + '! Modul "' + modNow.title + '" selesai dan dapat 3 bintang!';
+    if (dt) dt.textContent = 'Hebat sekali ' + callName() + '! Modul "' + modNow.title + '" selesai. Nilai: ' + result.score + '/100, ' + result.stars + ' bintang. ' + (result.mistakes ? 'Ayo latihan lagi supaya makin teliti!' : 'Semua jawaban tepat tanpa kesalahan!');
     var dm = document.getElementById('doneModal');
     if (dm) dm.className = 'show';
     say('Hore! Hebat sekali ' + callName() + '! Kamu berhasil menyelesaikan modul ' + modNow.title + '!', null, false, null);
@@ -1114,6 +1171,7 @@ body.auth-locked #welcomeBox, body.auth-locked .topbar, body.auth-locked .wrap, 
 
   function launchModule(m) {
     modNow = m;
+    moduleMistakes = 0;
     try { var ct=sessionStorage.getItem('nusa_dev_child_token')||''; if(ct) google.script.run.saveChildLearningEvent(ct,{type:'MODULE_OPENED',moduleId:String(m.id||m.title),moduleTitle:m.title}); } catch(e) {}
     goView('viewStage', m.ico + ' ' + m.title, true);
     if (m.q) runQuiz(m, 0);
