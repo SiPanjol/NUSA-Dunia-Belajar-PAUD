@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
 <title>NUSA — Dunia Belajar PAUD | DEV</title>
 <style>
   * {
@@ -411,6 +412,124 @@ body.auth-locked #welcomeBox, body.auth-locked .topbar, body.auth-locked .wrap, 
 }
 </style>
 
+<style id="nusa-android-minimal-ui-r1">
+/* NUSA Android Minimal UI/UX R1 — CSS-only presentation layer; preserve existing IDs and JS behavior. */
+:root{
+ --nusa-green:#0f5132;--nusa-green-deep:#0b3d27;--nusa-green-soft:#eaf3ed;
+ --nusa-gold:#d4a017;--nusa-ivory:#fdf8f0;--nusa-ink:#182821;--nusa-muted:#68776f;
+ --nusa-line:#dce6df;--nusa-surface:#fff;--nusa-bg:#f4f7f5;--nusa-radius:18px;
+ --nusa-shadow:0 8px 24px rgba(20,55,35,.07);
+}
+html{background:var(--nusa-bg);scroll-behavior:smooth}
+body{font-family:Roboto,system-ui,-apple-system,"Segoe UI",sans-serif!important;background:var(--nusa-bg)!important;color:var(--nusa-ink)!important;line-height:1.45;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit;touch-action:manipulation}
+button{transition:background-color .16s ease,border-color .16s ease,transform .16s ease;min-height:40px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(212,160,23,.42);outline-offset:2px}
+/* Login becomes an app-like compact surface on mobile and a calm split panel on desktop. */
+#authGate{background:var(--nusa-bg)!important;padding:clamp(12px,3vw,28px)!important;align-items:center!important}
+.auth-shell{width:min(960px,100%)!important;border:1px solid var(--nusa-line)!important;border-radius:24px!important;box-shadow:0 18px 50px rgba(20,55,35,.09)!important;overflow:hidden!important;background:#fff!important}
+.auth-brand{background:var(--nusa-green)!important;min-height:0!important;padding:clamp(22px,4vw,42px)!important;position:relative}
+.auth-brand:after{content:"";position:absolute;width:190px;height:190px;border:1px solid rgba(255,255,255,.13);border-radius:50%;right:-76px;bottom:-82px;pointer-events:none}
+.auth-brand h1{font-size:clamp(23px,3vw,32px)!important;letter-spacing:-.035em!important;line-height:1.14!important;margin:24px 0 12px!important;max-width:390px}
+.auth-brand p{line-height:1.65!important}
+.auth-form-wrap{padding:clamp(22px,4vw,42px)!important;min-width:0}
+.auth-form-wrap h2{font-size:23px!important;letter-spacing:-.025em;color:var(--nusa-green)!important}
+.auth-tabs{background:#eef3ef!important;border-radius:14px!important;padding:4px!important;margin-bottom:24px!important}
+.auth-tab{border-radius:11px!important;min-height:44px!important;font-size:14px!important}
+.auth-tab.active{background:#fff!important;color:var(--nusa-green)!important;box-shadow:0 2px 8px rgba(20,55,35,.09)!important}
+.auth-field{font-size:13px!important;color:#34463c!important;margin-bottom:16px!important}
+.auth-field input,.auth-field select{min-height:48px!important;border:1px solid #d6e1d9!important;border-radius:12px!important;background:#fbfdfb!important;padding:13px 14px!important;font-size:16px!important;box-shadow:none!important}
+.auth-field input:focus,.auth-field select:focus{border-color:var(--nusa-green)!important;box-shadow:0 0 0 3px rgba(15,81,50,.1)!important}
+.auth-submit{min-height:48px!important;border-radius:12px!important;background:var(--nusa-green)!important;box-shadow:none!important;font-size:15px!important;letter-spacing:.005em}
+.auth-submit:hover{background:var(--nusa-green-deep)!important}
+.auth-status{border-radius:12px}
+.auth-foot{color:#78877e!important;line-height:1.5}
+/* Child learning shell */
+.topbar{background:rgba(255,255,255,.96)!important;color:var(--nusa-ink)!important;border-bottom:1px solid var(--nusa-line)!important;box-shadow:0 3px 14px rgba(20,55,35,.045)!important;backdrop-filter:blur(14px);padding:12px clamp(14px,3vw,28px)!important}
+.brand{font-size:16px!important;font-weight:800!important;letter-spacing:-.02em}
+.btn-nav,.pill-name{border-radius:12px!important;border:1px solid var(--nusa-line)!important;background:#f6f9f6!important;color:var(--nusa-green)!important;min-height:38px;padding:8px 11px!important}
+.pill-star{border-radius:12px!important;background:#fff8e2!important;color:#8a6500!important;border:1px solid #f0df9c;font-size:13px!important}
+.wrap{max-width:1120px!important;padding:clamp(14px,2.5vw,26px)!important}
+.guide-panel{background:#fff!important;border:1px solid var(--nusa-line)!important;border-radius:var(--nusa-radius)!important;box-shadow:var(--nusa-shadow)!important;padding:14px!important}
+.guide-face{border-radius:16px!important;background:var(--nusa-green-soft)!important}
+.guide-msg{color:var(--nusa-ink)!important}
+.btn-sm,.sel-voice{border-radius:10px!important;min-height:36px}
+.btn-speak{background:var(--nusa-green)!important}
+.mic-pill{border-radius:10px!important}
+.age-list,.mod-list{gap:14px!important}
+.age-box,.mod-box{border:1px solid var(--nusa-line)!important;border-radius:18px!important;box-shadow:0 4px 16px rgba(20,55,35,.055)!important;transition:transform .16s ease,box-shadow .16s ease!important}
+.age-box{padding:20px 16px!important}
+.mod-box{padding:16px 12px!important;border-bottom:3px solid #d7e2da!important}
+.mod-box.done{border-color:#a9d4b8!important;background:#f3faf5!important}
+.age-box:hover,.mod-box:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(20,55,35,.09)!important}
+.stage-card,.done-card,.guide-panel{border-radius:18px!important}
+input,select,textarea{max-width:100%}
+/* Teacher dashboard and data tables */
+#teacherDashTabs{gap:7px!important;margin-bottom:18px!important;padding:4px 0 8px;overflow-x:auto;flex-wrap:nowrap!important;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+#teacherDashTabs .td-tab{flex:0 0 auto;white-space:nowrap;border:1px solid var(--nusa-line)!important;border-radius:12px!important;background:#fff!important;color:#52665a!important;padding:10px 13px!important;min-height:42px;font-weight:700}
+#teacherDashTabs .td-tab.active{background:var(--nusa-green)!important;color:#fff!important;border-color:var(--nusa-green)!important;box-shadow:0 3px 8px rgba(15,81,50,.14)}
+.td-stats{gap:12px!important}
+.td-stats article,.td-panel,.td-note{border:1px solid var(--nusa-line)!important;border-radius:16px!important;box-shadow:0 5px 18px rgba(20,55,35,.05)!important;background:#fff!important}
+.td-stats article strong{color:var(--nusa-green)!important;letter-spacing:-.03em}
+.td-panel-head{gap:12px}
+.td-action{border-radius:10px!important;min-height:40px}
+.td-table-wrap{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+#childAdminPanel{border-radius:20px!important;box-shadow:0 18px 50px rgba(20,55,35,.18)!important}
+/* Responsive mobile app shell */
+@media(max-width:700px){
+ body{min-height:100dvh}
+ #authGate{padding:0!important;align-items:stretch!important;overflow-x:hidden}
+ .auth-shell{display:flex!important;flex-direction:column!important;width:100%!important;min-height:100dvh!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+ .auth-brand{padding:18px 20px 20px!important;min-height:0!important;flex:0 0 auto}
+ .auth-brand .auth-mark img.nusa-logo-auth{width:58px!important;min-width:58px!important;max-width:58px!important;max-height:38px!important}
+ .auth-brand h1{font-size:23px!important;margin:14px 0 7px!important;max-width:340px}
+ .auth-brand p{font-size:12px!important;margin:0!important;line-height:1.5!important}
+ .auth-brand>div:last-child{display:none!important}
+ .auth-form-wrap{padding:22px 20px 28px!important;justify-content:flex-start!important;flex:1 0 auto}
+ .auth-form-wrap h2{font-size:21px!important}
+ .auth-tabs{margin-bottom:20px!important}
+ .auth-field{margin-bottom:14px!important}
+ .topbar{position:sticky!important;top:0!important;gap:8px!important;padding:10px 12px!important;min-height:58px}
+ .topbar-left{flex:1 1 auto;min-width:0;gap:7px!important}
+ .brand{font-size:14px!important;line-height:1.25;max-width:48vw}
+ .topbar-right{flex:0 0 auto;gap:5px!important}
+ .pill-name{max-width:34vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px!important;padding:7px 8px!important}
+ .pill-star{padding:7px 9px!important;font-size:12px!important}
+ .wrap{padding:12px 12px calc(20px + env(safe-area-inset-bottom))!important}
+ .guide-panel{align-items:flex-start!important;gap:10px!important;padding:12px!important;margin-bottom:12px!important}
+ .guide-face{width:42px!important;height:42px!important;flex:0 0 42px;font-size:25px!important}
+ .guide-msg{font-size:14px!important;margin-bottom:8px!important}
+ .guide-actions{gap:6px!important}
+ .guide-actions button,.guide-actions select{min-height:36px}
+ .guide-sub{font-size:11px!important}
+ .age-list{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ .age-box{padding:16px 10px!important;border-radius:16px!important}
+ .mod-list{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ .mod-box{min-width:0;padding:14px 9px!important;border-radius:16px!important}
+ .mod-ico{font-size:32px!important}
+ .mod-name{font-size:13px!important;line-height:1.35}
+ .stage-card{padding:13px!important}
+ #teacherDashTabs{margin-left:-2px!important;margin-right:-2px!important;padding:3px 2px 9px!important}
+ .td-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ .td-stats article,.td-panel,.td-note{padding:13px!important;border-radius:14px!important}
+ .td-stats article strong{font-size:25px!important}
+ .td-panel-head{align-items:flex-start!important;flex-wrap:wrap}
+ #childAdminPanel{left:10px!important;right:10px!important;bottom:10px!important;width:auto!important;max-height:calc(100dvh - 20px)!important;padding:14px!important}
+}
+@media(max-width:360px){
+ .auth-brand{padding:16px!important}
+ .auth-form-wrap{padding:18px 16px 24px!important}
+ .age-list,.mod-list{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .brand{font-size:12px!important}
+ .pill-name{max-width:30vw!important}
+}
+@media(min-width:701px) and (max-width:900px){
+ .auth-brand,.auth-form-wrap{padding:28px!important}
+ .td-stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+</style>
 </head>
 <body class="auth-locked">
 <div id="authGate">
@@ -1847,11 +1966,21 @@ body.auth-locked #welcomeBox, body.auth-locked .topbar, body.auth-locked .wrap, 
       })
       .listChildProfilesForTeacher(savedToken);
   } else if(savedRole==='child') {
-    // Security requirement: a page reload must require username + PIN again.
-    // Child identity and token are never restored from browser storage.
-    ['nusa_dev_role','nusa_dev_name','nusa_dev_child_age','nusa_dev_child_id','nusa_dev_child_token'].forEach(function(k){sessionStorage.removeItem(k);});
-    document.getElementById('authGate').hidden=false;
-    document.body.classList.add('auth-locked');
+    // R6.7: keep the child session across refresh in this tab and restore the assigned age modules.
+    // The explicit Logout action remains responsible for clearing the child session.
+    var childName = savedName || 'Adik Pintar';
+    var childAge = Number(sessionStorage.getItem('nusa_dev_child_age')) || 4;
+    document.getElementById('teacherDashboard').hidden=true;
+    document.getElementById('childAdminPanel').hidden=true;
+    showAppForChild();
+    if (typeof window.nusaSetChildIdentity === 'function') window.nusaSetChildIdentity(childName);
+    enterApp(childName);
+    if (typeof window.nusaOpenAgeModules === 'function') {
+      window.nusaOpenAgeModules(childAge);
+    } else {
+      document.getElementById('authGate').hidden=true;
+      document.body.classList.remove('auth-locked');
+    }
   }
 })();
 
