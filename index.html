@@ -540,6 +540,11 @@ body.auth-locked #welcomeBox, body.auth-locked .topbar, body.auth-locked .wrap, 
     }});
   }
   var runner = makeRunner(null, null);
+  // Expose the compatibility runner globally so the existing login and student UI
+  // can call google.script.run from GitHub Pages (where Apps Script injects no runner).
+  window.google = window.google || {};
+  window.google.script = window.google.script || {};
+  window.google.script.run = runner;
 })();
 
 
