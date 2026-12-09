@@ -601,6 +601,7 @@ button,input,select,textarea{font:inherit!important}button{cursor:pointer;touch-
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 
+<meta name="nusa-dev-build" content="R4-child-logout-cross-device-stars">
 </head>
 <body class="auth-locked">
 <div id="authGate">
@@ -751,6 +752,7 @@ button,input,select,textarea{font:inherit!important}button{cursor:pointer;touch-
   <div class="topbar-right">
     <button type="button" class="pill-name" id="btnEditName">👦 <span id="topName">Adik Pintar</span></button>
     <span class="pill-star">⭐ <span id="topStars">0</span></span>
+    <button type="button" id="btnChildLogout" hidden aria-label="Keluar dari akun siswa" style="border:1px solid #d5e2d8;background:#fff;color:#0f5132;border-radius:999px;padding:8px 12px;font-size:13px;font-weight:800;cursor:pointer;min-height:36px">↪ Keluar</button>
   </div>
 </header>
 
@@ -839,6 +841,7 @@ button,input,select,textarea{font:inherit!important}button{cursor:pointer;touch-
       case 'updateChildProfileForTeacher': data.sessionToken = args[0]; data.profile = args[1]; break;
       case 'revokeAuthSession': data.sessionToken = args[0]; break;
       case 'saveChildLearningEvent': data.childSessionToken = args[0]; data.event = args[1]; break;
+      case 'getChildLearningResults': data.childSessionToken = args[0]; break;
       case 'getTeacherDashboardSummary': data.sessionToken = args[0]; break;
       case 'listTeacherStudentLogs': data.sessionToken = args[0]; data.limit = args[1]; break;
       case 'listTeacherStudentResults': data.sessionToken = args[0]; data.limit = args[1]; break;
@@ -852,6 +855,7 @@ button,input,select,textarea{font:inherit!important}button{cursor:pointer;touch-
       .then(function(res){ if(!res.ok) throw new Error('HTTP '+res.status); return res.json(); })
       .then(function(result){
         if(action === 'listChildProfilesForTeacher' && (!result || !result.ok)) throw new Error(result && result.message || 'Sesi guru tidak valid.');
+        if(action === 'getChildLearningResults' && (!result || !result.ok)) throw new Error(result && result.message || 'Hasil belajar anak gagal dimuat.');
         var value = result;
         if(action === 'getAudioMp3') value = result && result.audio || '';
         else if(action === 'listActiveChildProfiles' || action === 'listChildProfilesForTeacher') value = result && result.profiles || [];
@@ -886,13 +890,20 @@ button,input,select,textarea{font:inherit!important}button{cursor:pointer;touch-
     } catch (_) {}
   });
   var mem = {};
+  var currentChildId = '';
+  try { currentChildId = sessionStorage.getItem('nusa_dev_child_id') || ''; } catch (e) {}
+  function storageKey(k) {
+    if (currentChildId && ['paud2026_name','paud2026_done','paud2026_results'].indexOf(k) !== -1) return k + '_child_' + currentChildId;
+    return k;
+  }
   function putVal(k, v) {
-    mem[k] = v;
-    try { localStorage.setItem(k, v); } catch (e) {}
+    var sk = storageKey(k); mem[sk] = v;
+    try { localStorage.setItem(sk, v); } catch (e) {}
   }
   function getVal(k) {
-    if (mem[k] !== undefined) return mem[k];
-    try { return localStorage.getItem(k) || ''; } catch (e) { return ''; }
+    var sk = storageKey(k);
+    if (mem[sk] !== undefined) return mem[sk];
+    try { return localStorage.getItem(sk) || ''; } catch (e) { return ''; }
   }
 
   var childName = getVal('paud2026_name');
@@ -1350,13 +1361,72 @@ button,input,select,textarea{font:inherit!important}button{cursor:pointer;touch-
     say('Hore! Hebat sekali ' + callName() + '! Kamu berhasil menyelesaikan modul ' + modNow.title + '!', null, false, null);
   }
 
+  function normalizeVoiceText(value) {
+    return String(value || '').toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .replace(/\s+/g, ' ').trim();
+  }
+
   function matchKw(heard, kwArr) {
-    var h = ' ' + (heard || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ') + ' ';
-    for (var i = 0; i < kwArr.length; i++) {
-      var k = (kwArr[i] || '').toLowerCase().trim();
+    var h = ' ' + normalizeVoiceText(heard) + ' ';
+    for (var i = 0; i < (kwArr || []).length; i++) {
+      var k = normalizeVoiceText(kwArr[i]);
       if (k && h.indexOf(' ' + k + ' ') !== -1) return true;
     }
     return false;
+  }
+
+  // Resolve spoken answers more reliably: explicit option number first,
+  // then full option labels, then unique keywords. Ambiguous matches are not
+  // auto-marked correct; the child is prompted to repeat the answer.
+  function findVoiceOptionIndex(heard, opts) {
+    var h = normalizeVoiceText(heard);
+    if (!h || !opts || !opts.length) return -1;
+
+    var ordinalWords = {
+      'pertama':0, 'kesatu':0, 'nomor satu':0, 'pilihan satu':0, 'opsi satu':0, 'yang pertama':0,
+      'kedua':1, 'nomor dua':1, 'pilihan dua':1, 'opsi dua':1, 'yang kedua':1,
+      'ketiga':2, 'nomor tiga':2, 'pilihan tiga':2, 'opsi tiga':2, 'yang ketiga':2,
+      'keempat':3, 'nomor empat':3, 'pilihan empat':3, 'opsi empat':3,
+      'kelima':4, 'nomor lima':4, 'pilihan lima':4, 'opsi lima':4
+    };
+    var explicitOrdinal = /(?:^|\s)(?:pilihan|opsi|nomor|nomer)\s+(satu|dua|tiga|empat|lima|1|2|3|4|5)(?:$|\s)/.exec(h);
+    if (explicitOrdinal) {
+      var n = ({'satu':0,'1':0,'dua':1,'2':1,'tiga':2,'3':2,'empat':3,'4':3,'lima':4,'5':4})[explicitOrdinal[1]];
+      if (n < opts.length) return n;
+    }
+    if (Object.prototype.hasOwnProperty.call(ordinalWords, h) && /^(pertama|kesatu|nomor satu|pilihan satu|opsi satu|yang pertama|kedua|nomor dua|pilihan dua|opsi dua|yang kedua|ketiga|nomor tiga|pilihan tiga|opsi tiga|yang ketiga|keempat|nomor empat|pilihan empat|opsi empat|kelima|nomor lima|pilihan lima|opsi lima)$/.test(h)) {
+      var oi = ordinalWords[h];
+      if (oi < opts.length) return oi;
+    }
+
+    // Full labels are stronger evidence than broad keywords.
+    var labelMatches = [];
+    for (var i = 0; i < opts.length; i++) {
+      var label = normalizeVoiceText(opts[i].lbl);
+      if (label && (' ' + h + ' ').indexOf(' ' + label + ' ') !== -1) labelMatches.push({index:i, length:label.length});
+    }
+    if (labelMatches.length) {
+      labelMatches.sort(function(a,b){ return b.length-a.length; });
+      if (labelMatches.length === 1 || labelMatches[0].length > labelMatches[1].length) return labelMatches[0].index;
+      return -1;
+    }
+
+    var matches = [];
+    for (var j = 0; j < opts.length; j++) {
+      var kws = opts[j].kw || [];
+      var bestLen = 0;
+      for (var k = 0; k < kws.length; k++) {
+        var kw = normalizeVoiceText(kws[k]);
+        if (kw && (' ' + h + ' ').indexOf(' ' + kw + ' ') !== -1) bestLen = Math.max(bestLen, kw.length);
+      }
+      if (bestLen) matches.push({index:j, length:bestLen});
+    }
+    if (!matches.length) return -1;
+    matches.sort(function(a,b){ return b.length-a.length; });
+    if (matches.length > 1 && matches[0].length === matches[1].length) return -1;
+    return matches[0].index;
   }
 
   function launchModule(m) {
@@ -1407,8 +1477,12 @@ button,input,select,textarea{font:inherit!important}button{cursor:pointer;touch-
 
     function onVoice(heard) {
       if (doneStep) return;
-      for (var i = 0; i < item.opts.length; i++) {
-        if (matchKw(heard, item.opts[i].kw)) { choose(i); break; }
+      var answerIndex = findVoiceOptionIndex(heard, item.opts);
+      if (answerIndex >= 0) {
+        setSub('Jawaban suara dikenali: ' + item.opts[answerIndex].lbl);
+        choose(answerIndex);
+      } else {
+        setSub('Terdengar: "' + heard + '". Belum cocok dengan pilihan. Coba sebut nama gambar atau "pilihan satu/dua/tiga".');
       }
     }
 
@@ -1710,8 +1784,12 @@ button,input,select,textarea{font:inherit!important}button{cursor:pointer;touch-
 
     function onVoice(heard) {
       if (locked) return;
-      for (var i = 0; i < r.opts.length; i++) {
-        if (matchKw(heard, r.opts[i].kw)) { pick(i); break; }
+      var answerIndex = findVoiceOptionIndex(heard, r.opts);
+      if (answerIndex >= 0) {
+        setSub('Jawaban suara dikenali: ' + r.opts[answerIndex].lbl);
+        pick(answerIndex);
+      } else {
+        setSub('Terdengar: "' + heard + '". Belum cocok dengan pilihan. Coba sebut nama gambar atau "pilihan satu/dua/tiga".');
       }
     }
 
@@ -1931,11 +2009,35 @@ button,input,select,textarea{font:inherit!important}button{cursor:pointer;touch-
 
   // Public bridge for the authentication layer: open modules matching the
   // authenticated child's age without exposing the private showAge function.
-  window.nusaSetChildIdentity = function(name) {
+  window.nusaSetChildIdentity = function(name, childId) {
     childName = String(name || '').trim() || 'Adik Pintar';
+    currentChildId = String(childId || currentChildId || '');
+    // Keep each child's local cache separate on shared devices.
+    try { completed = JSON.parse(getVal('paud2026_done') || '{}'); } catch (e) { completed = {}; }
+    try { moduleResults = JSON.parse(getVal('paud2026_results') || '{}'); } catch (e) { moduleResults = {}; }
+    putVal('paud2026_name', childName);
     var inp = document.getElementById('inputChildName');
     if (inp) inp.value = childName;
     refreshTop();
+  };
+  window.nusaLoadChildResultsFromServer = function(token) {
+    if (!token || !(window.google && google.script && google.script.run)) return;
+    google.script.run.withSuccessHandler(function(r) {
+      if (!r || !r.ok || !r.results) return;
+      // Merge local cache with server results; server values win for modules recorded across devices.
+      var mergedResults = {};
+      Object.keys(moduleResults || {}).forEach(function(id) { mergedResults[id] = moduleResults[id]; });
+      Object.keys(r.results || {}).forEach(function(id) { mergedResults[id] = r.results[id]; });
+      moduleResults = mergedResults;
+      Object.keys(r.results || {}).forEach(function(id) { completed[id] = true; });
+      putVal('paud2026_results', JSON.stringify(moduleResults));
+      putVal('paud2026_done', JSON.stringify(completed));
+      refreshTop();
+      try { if (typeof window.nusaOpenAgeModules === 'function') window.nusaOpenAgeModules(Number(sessionStorage.getItem('nusa_dev_child_age')) || 4); } catch (e) {}
+    }).withFailureHandler(function(err) {
+      var status = document.getElementById('guideSub');
+      if (status) status.textContent = 'Belum bisa memuat bintang tersimpan dari server. Periksa koneksi lalu login ulang.';
+    }).getChildLearningResults(token);
   };
   window.nusaOpenAgeModules = function(age) {
     var n = Number(age);
@@ -1966,7 +2068,7 @@ button,input,select,textarea{font:inherit!important}button{cursor:pointer;touch-
   document.getElementById('btnRequestTeacherOtp').addEventListener('click',function(){var b=this,u=document.getElementById('resetTeacherUser').value.trim();if(!u){msg('Masukkan username guru terlebih dahulu.');return;}b.disabled=true;b.textContent='Mengirim...';resetApi('requestTeacherPasswordReset',{username:u}).then(function(r){if(!r||!r.ok)throw new Error((r&&r.message)||'Permintaan OTP gagal.');document.getElementById('teacherOtpFields').hidden=false;msg(r.message||'Jika akun terdaftar dan memiliki email pemulihan, OTP akan dikirim.');}).catch(function(e){msg(e.message||'Permintaan OTP belum berhasil.');}).finally(function(){b.disabled=false;b.textContent='Kirim Ulang Kode OTP ke Email';});});
   document.getElementById('btnConfirmTeacherReset').addEventListener('click',function(){var b=this,u=document.getElementById('resetTeacherUser').value.trim(),otp=document.getElementById('resetTeacherOtp').value.trim(),p1=document.getElementById('resetTeacherNewPass').value,p2=document.getElementById('resetTeacherConfirmPass').value;if(!u||!/^[0-9]{6}$/.test(otp)){msg('Masukkan username dan OTP 6 angka yang valid.');return;}if(p1.length<10){msg('Password baru minimal 10 karakter.');return;}if(p1!==p2){msg('Konfirmasi password belum sama.');return;}b.disabled=true;b.textContent='Menyimpan...';resetApi('resetTeacherPasswordWithOtp',{username:u,otp:otp,newPassword:p1}).then(function(r){if(!r||!r.ok)throw new Error((r&&r.message)||'Reset password gagal.');msg(r.message||'Password berhasil diperbarui.');document.getElementById('teacherOtpFields').hidden=true;document.getElementById('teacherResetPanel').hidden=true;document.getElementById('teacherPanel').hidden=false;document.getElementById('authTeacherUser').value=u;document.getElementById('authTeacherPass').value='';}).catch(function(e){msg(e.message||'Reset password belum berhasil.');}).finally(function(){b.disabled=false;b.textContent='Simpan Password Baru';});});
   document.getElementById('btnTeacherLogin').addEventListener('click',function(){var b=this,u=document.getElementById('authTeacherUser').value.trim(),p=document.getElementById('authTeacherPass').value;if(!u||!p){msg('Isi username dan password terlebih dahulu.');return;}if(!(window.google&&google.script&&google.script.run)){msg('Backend autentikasi DEV belum terhubung.');return;}busy(b,true);google.script.run.withSuccessHandler(function(r){busy(b,false);if(!r||!r.ok){msg((r&&r.message)||'Login gagal.');return;}teacherSessionToken=r.sessionToken||'';if(!teacherSessionToken){msg('Login berhasil tetapi token sesi tidak diterima. Pastikan Kode.gs R4 terpasang dan web app DEV sudah diperbarui.');return;}sessionStorage.setItem('nusa_dev_session_token',teacherSessionToken);sessionStorage.setItem('nusa_dev_role',r.role||'teacher');sessionStorage.setItem('nusa_dev_name',r.displayName||u);showTeacherDashboard(r.displayName||u,r.role||'teacher');}).withFailureHandler(function(){busy(b,false);msg('Login gagal diproses oleh server DEV.');}).loginTeacher(u,p);});
-  document.getElementById('btnChildLogin').addEventListener('click',function(){var b=this,u=document.getElementById('authChildUsername').value.trim().toLowerCase(),pin=document.getElementById('authChildPin').value;if(!u||!/^[0-9]{6}$/.test(pin)){msg('Masukkan username dan PIN tepat 6 angka.');return;}if(!(window.google&&google.script&&google.script.run)){msg('Backend autentikasi DEV belum terhubung.');return;}busy(b,true);google.script.run.withSuccessHandler(function(r){busy(b,false);if(!r||!r.ok){msg((r&&r.message)||'Username atau PIN tidak cocok.');return;}sessionStorage.setItem('nusa_dev_role','child');sessionStorage.setItem('nusa_dev_name',r.displayName||'Adik Pintar');sessionStorage.setItem('nusa_dev_child_id',r.childId||'');sessionStorage.setItem('nusa_dev_child_token',r.sessionToken||'');sessionStorage.setItem('nusa_dev_child_age',String(Number(r.age)||4));document.getElementById('authChildPin').value='';showAppForChild();document.getElementById('childAdminPanel').hidden=true;if(typeof window.nusaSetChildIdentity==='function'){window.nusaSetChildIdentity(r.displayName||'Adik Pintar');}enterApp(r.displayName||'Adik Pintar');if(typeof window.nusaOpenAgeModules==='function'){window.nusaOpenAgeModules(Number(r.age)||4);}else{msg('Login berhasil, tetapi modul sesuai usia belum dapat dibuka. Muat ulang aplikasi DEV.');}}).withFailureHandler(function(){busy(b,false);msg('Login gagal diproses oleh server DEV.');}).loginChildWithPin(u,pin);});
+  document.getElementById('btnChildLogin').addEventListener('click',function(){var b=this,u=document.getElementById('authChildUsername').value.trim().toLowerCase(),pin=document.getElementById('authChildPin').value;if(!u||!/^[0-9]{6}$/.test(pin)){msg('Masukkan username dan PIN tepat 6 angka.');return;}if(!(window.google&&google.script&&google.script.run)){msg('Backend autentikasi DEV belum terhubung.');return;}busy(b,true);google.script.run.withSuccessHandler(function(r){busy(b,false);if(!r||!r.ok){msg((r&&r.message)||'Username atau PIN tidak cocok.');return;}sessionStorage.setItem('nusa_dev_role','child');sessionStorage.setItem('nusa_dev_name',r.displayName||'Adik Pintar');sessionStorage.setItem('nusa_dev_child_id',r.childId||'');sessionStorage.setItem('nusa_dev_child_token',r.sessionToken||'');sessionStorage.setItem('nusa_dev_child_age',String(Number(r.age)||4));document.getElementById('authChildPin').value='';showAppForChild();document.getElementById('childAdminPanel').hidden=true;if(typeof window.nusaSetChildIdentity==='function'){window.nusaSetChildIdentity(r.displayName||'Adik Pintar',r.childId||'');}enterApp(r.displayName||'Adik Pintar');var childLogout=document.getElementById('btnChildLogout');if(childLogout)childLogout.hidden=false;if(typeof window.nusaLoadChildResultsFromServer==='function')window.nusaLoadChildResultsFromServer(r.sessionToken||'');if(typeof window.nusaOpenAgeModules==='function'){window.nusaOpenAgeModules(Number(r.age)||4);}else{msg('Login berhasil, tetapi modul sesuai usia belum dapat dibuka. Muat ulang aplikasi DEV.');}}).withFailureHandler(function(){busy(b,false);msg('Login gagal diproses oleh server DEV.');}).loginChildWithPin(u,pin);});
   document.getElementById('btnCloseChildAdmin').addEventListener('click',function(){document.getElementById('childAdminPanel').hidden=true;});
   var childRows=[];
   function setAdminStatus(message,ok){var el=document.getElementById('childAdminStatus');el.style.color=ok?'#137547':'#b42318';el.textContent=message||'';}
@@ -1992,7 +2094,7 @@ button,input,select,textarea{font:inherit!important}button{cursor:pointer;touch-
     var admin=document.getElementById('childAdminPanel'); admin.classList.add('td-management'); admin.hidden=false; document.getElementById('tdStudentsMount').appendChild(admin);
     loadTeacherChildList(); loadTeacherSummary();
   }
-  function showAppForChild(){document.getElementById('teacherDashboard').hidden=true;var welcome=document.getElementById('welcomeBox');if(welcome){welcome.hidden=true;welcome.style.display='none';}document.querySelector('.topbar').hidden=false;document.querySelector('.wrap').hidden=false;}
+  function showAppForChild(){document.getElementById('teacherDashboard').hidden=true;var welcome=document.getElementById('welcomeBox');if(welcome){welcome.hidden=true;welcome.style.display='none';}document.querySelector('.topbar').hidden=false;document.querySelector('.wrap').hidden=false;var childLogout=document.getElementById('btnChildLogout');if(childLogout)childLogout.hidden=(sessionStorage.getItem('nusa_dev_role')!=='child');}
   function dashTab(name){if(name==='teachers'&&sessionStorage.getItem('nusa_dev_role')!=='admin'){document.getElementById('tdStatus').textContent='Akses ditolak. Menu ini hanya untuk admin.';return;}document.querySelectorAll('.td-page').forEach(function(p){p.hidden=true;});var id={overview:'tdOverview',students:'tdStudents',logs:'tdLogs',results:'tdResults',teachers:'tdTeachers'}[name];if(id)document.getElementById(id).hidden=false;document.querySelectorAll('.td-tab').forEach(function(b){b.classList.toggle('active',b.dataset.tab===name);});if(name==='logs')loadTeacherLogs();if(name==='results')loadTeacherResults();if(name==='students')loadTeacherChildList();if(name==='teachers')loadAdminTeachers();}
   document.querySelectorAll('.td-tab').forEach(function(b){b.addEventListener('click',function(){dashTab(b.dataset.tab);});});
   function dashCall(method,args,success){var runner=google.script.run.withSuccessHandler(success).withFailureHandler(function(e){document.getElementById('tdStatus').textContent=(e&&e.message)||'Data dashboard gagal dimuat.';});runner[method].apply(runner,args);}
@@ -2009,6 +2111,22 @@ button,input,select,textarea{font:inherit!important}button{cursor:pointer;touch-
   document.getElementById('btnAdminResetPassword').addEventListener('click',function(){if(sessionStorage.getItem('nusa_dev_role')!=='admin'){setTeacherStatus('Akses ditolak. Hanya admin.',false);return;}var u=document.getElementById('teacherResetUsername').value.trim(),p=document.getElementById('teacherResetPassword').value;if(!u||p.length<10){setTeacherStatus('Isi username dan password baru minimal 10 karakter.',false);return;}if(!confirm('Reset password akun '+u+'? Semua sesi lama akun akan dicabut.'))return;var b=this;b.disabled=true;google.script.run.withSuccessHandler(function(r){b.disabled=false;document.getElementById('teacherResetPassword').value='';setTeacherStatus(r.message,true);}).withFailureHandler(function(e){b.disabled=false;setTeacherStatus(e.message||'Reset password gagal.',false);}).adminResetTeacherPassword(teacherSessionToken,u,p);});
 
   document.getElementById('btnReloadLogs').addEventListener('click',loadTeacherLogs);document.getElementById('btnReloadResults').addEventListener('click',loadTeacherResults);
+  document.getElementById('btnChildLogout').addEventListener('click',function(){
+    var token=sessionStorage.getItem('nusa_dev_child_token')||'';
+    try { if(token && window.google && google.script && google.script.run) google.script.run.revokeAuthSession(token); } catch(e) {}
+    ['nusa_dev_role','nusa_dev_name','nusa_dev_child_id','nusa_dev_child_token','nusa_dev_child_session_token','nusa_dev_child_age'].forEach(function(k){sessionStorage.removeItem(k);});
+    this.hidden=true;
+    document.getElementById('teacherDashboard').hidden=true;
+    document.getElementById('childAdminPanel').hidden=true;
+    document.querySelector('.topbar').hidden=true;
+    document.querySelector('.wrap').hidden=true;
+    var welcome=document.getElementById('welcomeBox'); if(welcome){welcome.hidden=false;welcome.style.display='';}
+    document.getElementById('authGate').hidden=false;
+    document.body.classList.add('auth-locked');
+    document.getElementById('tabChild').click();
+    var pin=document.getElementById('authChildPin'); if(pin) pin.value='';
+    var msgEl=document.getElementById('authStatus'); if(msgEl) msgEl.textContent='Anda telah keluar. Masukkan username dan PIN untuk masuk kembali.';
+  });
   document.getElementById('btnTeacherLogout').addEventListener('click',function(){var t=teacherSessionToken;try{google.script.run.revokeAuthSession(t);}catch(e){}['nusa_dev_session_token','nusa_dev_role','nusa_dev_name'].forEach(function(k){sessionStorage.removeItem(k);});teacherSessionToken='';document.getElementById('teacherDashboard').hidden=true;document.getElementById('childAdminPanel').hidden=true;document.getElementById('authGate').hidden=false;document.body.classList.add('auth-locked');document.getElementById('teacherPanel').hidden=false;document.getElementById('teacherResetPanel').hidden=true;});
   function enterApp(name){document.body.classList.remove('auth-locked');gate.hidden=true;var inp=document.getElementById('inputChildName');if(inp&&name){inp.value=name;}var top=document.getElementById('topName');if(top&&name)top.textContent=name;}
   // Restore the short-lived token only for server-validated actions. The server revalidates
@@ -2044,8 +2162,11 @@ button,input,select,textarea{font:inherit!important}button{cursor:pointer;touch-
     document.getElementById('teacherDashboard').hidden=true;
     document.getElementById('childAdminPanel').hidden=true;
     showAppForChild();
-    if (typeof window.nusaSetChildIdentity === 'function') window.nusaSetChildIdentity(childName);
+    var restoredChildId = sessionStorage.getItem('nusa_dev_child_id') || '';
+    if (typeof window.nusaSetChildIdentity === 'function') window.nusaSetChildIdentity(childName, restoredChildId);
     enterApp(childName);
+    var childLogoutRestore = document.getElementById('btnChildLogout'); if (childLogoutRestore) childLogoutRestore.hidden = false;
+    if (typeof window.nusaLoadChildResultsFromServer === 'function') window.nusaLoadChildResultsFromServer(sessionStorage.getItem('nusa_dev_child_token') || '');
     if (typeof window.nusaOpenAgeModules === 'function') {
       window.nusaOpenAgeModules(childAge);
     } else {
