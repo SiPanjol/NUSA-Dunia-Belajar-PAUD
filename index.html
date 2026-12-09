@@ -530,6 +530,77 @@ input,select,textarea{max-width:100%}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 </style>
+<style id="nusa-android-modern-r2-final-override">
+/* R2: explicit final override; intentionally placed LAST in head to beat earlier CSS. */
+:root{--nusa-green:#0f5132;--nusa-green-dark:#093b28;--nusa-gold:#d4a017;--nusa-bg:#f3f6f4;--nusa-card:#fff;--nusa-ink:#17251d;--nusa-muted:#66756c;--nusa-line:#dce5de;--nusa-r:20px}
+html,body{background:var(--nusa-bg)!important;color:var(--nusa-ink)!important;font-family:Roboto,"Segoe UI",system-ui,-apple-system,sans-serif!important}
+button,input,select,textarea{font:inherit!important}button{cursor:pointer;touch-action:manipulation}
+/* Login: clear app-like composition with obvious green hero + white form surface. */
+#authGate{box-sizing:border-box!important;min-height:100svh!important;width:100%!important;display:flex!important;align-items:center!important;justify-content:center!important;padding:24px!important;background:linear-gradient(155deg,#0b3d29 0%,#0f5132 48%,#174f37 100%)!important}
+#authGate .auth-shell{display:grid!important;grid-template-columns:minmax(0,0.92fr) minmax(340px,1.08fr)!important;width:min(900px,100%)!important;max-width:900px!important;min-height:520px!important;overflow:hidden!important;background:#fff!important;border:0!important;border-radius:28px!important;box-shadow:0 28px 80px rgba(0,0,0,.24)!important}
+#authGate .auth-brand{box-sizing:border-box!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;gap:26px!important;background:linear-gradient(150deg,#0f5132,#0a3e2a)!important;color:#fff!important;padding:34px!important;min-height:100%!important}
+#authGate .auth-brand h1{font-size:clamp(26px,3vw,36px)!important;line-height:1.15!important;letter-spacing:-.7px!important;margin:24px 0 12px!important;color:#fff!important}
+#authGate .auth-brand p{color:rgba(255,255,255,.82)!important;line-height:1.65!important}
+#authGate .auth-brand .auth-illustration{font-size:44px!important;letter-spacing:7px!important;margin:18px 0!important}
+#authGate .auth-form-wrap{box-sizing:border-box!important;align-self:stretch!important;display:flex!important;flex-direction:column!important;justify-content:center!important;padding:clamp(24px,4vw,48px)!important;background:#fff!important;min-width:0!important}
+#authGate .auth-tabs{display:grid!important;grid-template-columns:1fr 1fr!important;gap:6px!important;padding:5px!important;margin:0 0 28px!important;border-radius:14px!important;background:#f0f4f1!important}
+#authGate .auth-tabs .auth-tab{min-height:44px!important;border:0!important;border-radius:10px!important;background:transparent!important;color:#526258!important;font-weight:750!important;box-shadow:none!important}
+#authGate .auth-tabs .auth-tab.active{background:#fff!important;color:#0f5132!important;box-shadow:0 2px 8px rgba(15,81,50,.12)!important}
+#authGate .auth-panel h2{font-size:25px!important;line-height:1.2!important;letter-spacing:-.4px!important;color:#17251d!important;margin:0 0 8px!important}
+#authGate .auth-help{font-size:14px!important;color:#68766d!important;line-height:1.55!important;margin:0 0 22px!important}
+#authGate .auth-field{display:block!important;font-size:13px!important;font-weight:750!important;color:#34463a!important;margin:0 0 16px!important}
+#authGate .auth-field input{display:block!important;box-sizing:border-box!important;width:100%!important;min-height:50px!important;margin-top:7px!important;padding:0 15px!important;border:1px solid #d8e2da!important;border-radius:13px!important;background:#fbfcfb!important;color:#17251d!important;font-size:16px!important;box-shadow:none!important;outline-offset:2px!important}
+#authGate .auth-field input:focus{border-color:#0f5132!important;background:#fff!important;box-shadow:0 0 0 3px rgba(15,81,50,.1)!important}
+#authGate .auth-submit{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;min-height:52px!important;margin-top:8px!important;border:0!important;border-radius:14px!important;background:#0f5132!important;color:#fff!important;font-weight:800!important;font-size:15px!important;box-shadow:0 7px 16px rgba(15,81,50,.18)!important}
+#authGate .auth-submit:active{transform:scale(.99)!important}
+#authGate .auth-foot{margin-top:22px!important;text-align:center!important;color:#859188!important;font-size:11px!important;line-height:1.5!important}
+/* Student learning area: compact app bar, readable cards, touch-first controls. */
+.topbar{position:sticky!important;top:0!important;z-index:100!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;flex-wrap:wrap!important;padding:12px max(16px,env(safe-area-inset-left))!important;background:rgba(255,255,255,.96)!important;border-bottom:1px solid var(--nusa-line)!important;box-shadow:0 3px 12px rgba(20,55,35,.05)!important;backdrop-filter:blur(12px)!important}
+.topbar .brand{font-weight:850!important;color:#0f5132!important;letter-spacing:-.2px!important}
+.topbar button,.btn-nav,.pill-name{min-height:42px!important;border-radius:13px!important}
+.wrap{width:min(100%,1000px)!important;margin:0 auto!important;padding:22px!important}
+.guide-panel{display:flex!important;align-items:center!important;gap:14px!important;padding:18px!important;border:1px solid #dce8df!important;border-radius:22px!important;background:linear-gradient(135deg,#eaf4ed,#fff)!important;box-shadow:0 6px 18px rgba(20,55,35,.04)!important}
+.guide-face{flex:0 0 auto!important;border-radius:18px!important;background:#fff!important;box-shadow:0 3px 10px rgba(15,81,50,.09)!important}
+.guide-msg{color:#244232!important;font-weight:750!important;line-height:1.45!important}
+.mod-list{gap:14px!important}
+.mod-box{border:1px solid #e0e8e2!important;border-radius:20px!important;background:#fff!important;box-shadow:0 5px 16px rgba(18,52,32,.05)!important;transition:transform .16s ease,box-shadow .16s ease!important}
+.mod-box:active{transform:scale(.985)!important}
+.mod-name{font-weight:800!important;color:#20372a!important}
+.stage-card{border:1px solid #e0e8e2!important;border-radius:22px!important;background:#fff!important;box-shadow:0 8px 24px rgba(18,52,32,.06)!important;padding:clamp(16px,3vw,28px)!important}
+/* Teacher/admin dashboard has inline styles; these scoped rules intentionally override them. */
+#teacherDashboard{background:#f3f6f4!important;color:#17251d!important;padding:clamp(12px,3vw,28px)!important}
+#teacherDashboard>div{max-width:1180px!important}
+#teacherDashboard header{gap:12px!important}
+#teacherDashboard button{border-radius:12px!important;min-height:40px!important}
+#teacherDashboard input,#teacherDashboard select,#teacherDashboard textarea{box-sizing:border-box!important;max-width:100%!important;border-radius:11px!important;min-height:42px!important}
+#childAdminPanel{border-radius:22px!important;box-shadow:0 20px 70px rgba(9,40,25,.25)!important}
+@media(max-width:700px){
+ #authGate{display:block!important;min-height:100svh!important;padding:0!important;background:#0f5132!important}
+ #authGate .auth-shell{display:flex!important;flex-direction:column!important;gap:0!important;width:100%!important;max-width:none!important;min-height:100svh!important;border-radius:0!important;box-shadow:none!important;background:#fff!important}
+ #authGate .auth-brand{flex:0 0 auto!important;min-height:0!important;padding:24px 22px 26px!important;border-radius:0 0 26px 26px!important}
+ #authGate .auth-brand .auth-mark{display:flex!important;justify-content:flex-start!important;align-items:center!important;width:100%!important;margin:0!important}
+ #authGate .auth-brand .auth-mark img.nusa-logo-auth{display:block!important;width:64px!important;min-width:64px!important;max-width:64px!important;height:auto!important;max-height:44px!important;object-fit:contain!important;background:transparent!important;border:0!important;box-shadow:none!important}
+ #authGate .auth-brand h1{max-width:340px!important;font-size:27px!important;margin:18px 0 8px!important}
+ #authGate .auth-brand p{font-size:13px!important;margin:0!important}
+ #authGate .auth-brand>div:last-child{display:none!important}
+ #authGate .auth-form-wrap{flex:1 0 auto!important;justify-content:flex-start!important;padding:24px 22px calc(24px + env(safe-area-inset-bottom))!important}
+ #authGate .auth-tabs{margin-bottom:24px!important}
+ #authGate .auth-panel h2{font-size:23px!important}
+ .topbar{padding:10px 14px!important;gap:8px!important}
+ .topbar .brand{font-size:14px!important;max-width:55vw!important}
+ .topbar-right{display:flex!important;align-items:center!important;gap:6px!important;flex-wrap:wrap!important}
+ .wrap{padding:14px!important}
+ .guide-panel{padding:14px!important;border-radius:18px!important;align-items:flex-start!important}
+ .mod-list{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ .mod-box{min-width:0!important;padding:15px 9px!important;border-radius:17px!important}
+ .stage-card{padding:15px!important;border-radius:18px!important}
+ #teacherDashboard{padding:12px!important}
+ #teacherDashboard table{display:block!important;max-width:100%!important;overflow-x:auto!important}
+}
+@media(max-width:380px){#authGate .auth-brand{padding:20px 18px 22px!important}#authGate .auth-form-wrap{padding:20px 18px calc(22px + env(safe-area-inset-bottom))!important}.wrap{padding:10px!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+
 </head>
 <body class="auth-locked">
 <div id="authGate">
